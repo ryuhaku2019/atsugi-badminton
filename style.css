@@ -1,6 +1,6 @@
 /* 厚木公民馆预定13馆：列表页和每次结果共用。文件内容不靠它，去掉也能看 */
 :root{--ink:#15241f;--sub:#5f6f69;--line:#dfe6e2;--bg:#f4f7f5;--card:#fff;--court:#0e5a46;--court2:#0a4535;--y:#ffd94d;--g:#b8ebad;--sat:#1f5fbf;--sun:#c8372d;color-scheme:light}
-@font-face{font-family:Title;src:url(title.woff2) format('woff2');font-display:swap} /* 站酷快乐体，SIL OFL；只含标题的字 */
+@font-face{font-family:Title;src:url(title.woff2?v=1) format('woff2');font-display:swap} /* 站酷快乐体，SIL OFL；只含标题的字 */
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1500px;padding:20px 24px 56px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--court);text-underline-offset:3px}
