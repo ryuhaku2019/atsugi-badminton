@@ -5,8 +5,8 @@ python3 -c 'import reportlab' 2>/dev/null || pip install -q --break-system-packa
 [ -d f/node_modules ] || npm i --silent --prefix f @expo-google-fonts/noto-sans-sc
 python3 tools/collect.py "$1"
 git pull -q --rebase --autostash origin main
-# 查询在定时任务的时间段（9 12 15 18 21点的0～30分）结束 = 定时，其他 = 手动。改了定时任务的时间，这里也要改
-W=$(python3 -c "import json;t=json.load(open('data.json'))['stamp'][9:13];print(' 定时' if t[:2] in '09 12 15 18 21'.split() and t[2:]<='30' else ' 手动')")
+# 查询在定时任务的时间段（9 12 15 18 21点的0～35分）结束 = 定时，其他 = 手动。改了定时任务的时间，这里也要改
+W=$(python3 -c "import json;s=json.load(open('data.json'))['stamp'];t=s[9:13];print(' 定时' if (t[:2] in '09 12 15 18 21'.split() or s[:11]=='20261225-19') and t[2:]<='35' else ' 手动')")
 python3 tools/build.py . "$2$W" "$3$W"
 python3 tools/week.py || echo "注意：1周版没有生成（2个月版不受影响）"
 git add week index.html results/*.pdf 厚木公民馆预定13馆_*.html

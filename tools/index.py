@@ -2,7 +2,7 @@
 import re, datetime as dt
 from itertools import groupby
 # 定期更新的说明。改了定时任务的时间，这里也要改
-INFO = '<div class="info"><p><b>自动更新</b>每天 <span>9:20</span> <span>12:20</span> <span>15:20</span> <span>18:20</span> <span>21:20</span> 左右，共5次（日本时间，更新前约10分钟查询）</p><p><b>手动更新</b>不定期</p><p><b>注意</b>由 AI 自动生成，可能有错误，仅供参考。请以<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>的显示为准</p></div>\n'
+INFO = '<div class="info"><p><b>自动更新</b>每天 <span>9:25</span> <span>12:25</span> <span>15:25</span> <span>18:25</span> <span>21:25</span> 左右，共5次（日本时间，更新前约15分钟查询）</p><p><b>手动更新</b>不定期</p><p><b>注意</b>由 AI 自动生成，可能有错误，仅供参考。请以<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>的显示为准</p></div>\n'
 def parse(t):
     e = re.findall(r'<li><a href="([^"]+)\.html">[^<]*</a>(?:<br>\s*\((.*?)\))?\s*</li>', t, re.S)
     assert len(e) == t.count('<li>'), f"有认不出的记录: {t.count('<li>')} 条里只认出 {len(e)} 条"
@@ -15,7 +15,7 @@ def render(entries):
         li = ''.join(f'<li><a href="{n}.html">{n}</a>' + (f'<br>({m})' if m else '') + '</li>' for n, m in g)
         out.append(f'<details{" open" if i == 0 else ""}><summary>{D:%Y-%m-%d}（{"月火水木金土日"[D.weekday()]}）　{len(g)}条　最新 {t[:2]}:{t[2:4]}</summary><ul>{li}</ul></details>')
     return ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title>'
-            '<link rel="stylesheet" href="style.css?v=7"><script defer src="view.js?v=7"></script>'
+            '<link rel="stylesheet" href="style.css?v=8"><script defer src="view.js?v=8"></script>'
             '<h1>厚木公民馆 羽毛球空位</h1>' + INFO + '\n'.join(out) + '\n')
 if __name__ == '__main__':
     t = open('index.html').read(); open('index.html', 'w').write(render(parse(t)))
