@@ -14,13 +14,13 @@ function keyDates(now = Date.now()) {
   const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', sub = stats || guide, week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
+  const table = document.querySelector('table');
   // 来源标签：Claude 定时 / Claude 手动 / Muse 手动，后面加「测试」。没有署名的是 muse 早期的记录
   const who = (by, day) => {
-    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); w.append(el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu', c ? `Claude ${auto ? T('定时', '定時') : T('手动', '手動')}` : T('Muse 手动', 'Muse 手動')));
+    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); if (table) document.body.classList.add(c ? (auto ? 'by-ca' : 'by-cm') : 'by-mu'); w.append(el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu', c ? `Claude ${auto ? T('定时', '定時') : T('手动', '手動')}` : T('Muse 手动', 'Muse 手動')));
     if (day < TESTING) { const t = el('span', 'test'); t.innerHTML = '<svg viewBox="0 0 12 14" width="10" height="12" aria-hidden="true"><path d="M4 1h4M4.8 1v4L1.4 11.4Q.8 13 2.4 13h7.2q1.6 0 1-1.6L7.2 5V1M2.9 9h6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>' + T('测试中', 'テスト中'); w.append(t); }
     return w;
   };
-  const table = document.querySelector('table');
   if (week) document.body.classList.add('week');
   document.documentElement.lang = T('zh-CN', 'ja'); if (JA) document.body.classList.add('ja');
   const link = u => JA ? u + (u.includes('?') ? '&' : '?') + 'lang=ja' : u;
