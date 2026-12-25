@@ -1,7 +1,7 @@
 name: 用上传的数据更新页面
 on:
   push:
-    branches: [main, muse-test]
+    branches: [main]
     paths: ['data/2*.txt']
 permissions:
   contents: write
