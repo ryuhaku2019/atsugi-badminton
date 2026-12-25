@@ -36,9 +36,6 @@ td .c.y{background:var(--y);font-weight:700}td .c.g{background:var(--g);font-wei
 .last:hover{background:var(--court2)}
 .last .n{font-size:46px;line-height:1;font-weight:700}.last .n small{font-size:17px;font-weight:500;margin-left:3px}
 .last .t{font-weight:600}.last .d{color:#cfe3db;font-size:14px}.last .go{font-weight:600;white-space:nowrap}
-.plan{margin:0 0 22px;font-size:14px;color:var(--sub);line-height:2.1}.plan b{color:var(--ink);margin-right:6px}
-.plan span{display:inline-block;padding:0 9px;margin-right:3px;border:1px solid #b9cdc4;border-radius:6px;background:var(--card);color:var(--court);font-weight:700;line-height:1.7}
-.last+.plan{margin-top:-8px}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 12px}
 summary{cursor:pointer;padding:13px 18px;font-size:16px;font-weight:700}
 summary small{font-weight:400;color:var(--sub);font-size:14px;margin-left:10px}
@@ -54,5 +51,8 @@ li.row .m .dn{background:#e7ebe9;color:var(--ink);border-radius:4px;padding:1px 
 .nav a{padding:10px 20px}.last{grid-template-columns:auto 1fr;padding:16px 18px}.last .go{grid-column:1/-1}.last .n{font-size:40px}
 li.row{grid-template-columns:54px 1fr auto}li.row .by{grid-column:3;grid-row:1}li.row .m{grid-column:1/-1;grid-row:2}th,td{padding:7px 6px}}
 @media print{body{background:#fff;padding:0;max-width:none}.nav{display:none}.wrap{border:0;overflow:visible!important}table{font-size:9px}th,td{padding:2px}}
-.ai{margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
-.plan+.ai{margin:-14px 0 22px;padding:0;border:0}.ai+.plan{margin:4px 0 0}
+.info{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 18px;margin:0 0 22px;font-size:14px;color:var(--sub)}
+.info p{display:block;margin:0;padding:3px 0 3px 80px;line-height:1.9;position:relative}
+.info b{position:absolute;left:0;color:var(--ink)}
+.info span{display:inline-block;padding:0 8px;border-radius:5px;background:#e6f0ec;color:var(--court);font-weight:700;line-height:1.7}
+.legend+.info,.note+.info{margin:26px 0 0}
