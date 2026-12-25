@@ -6,6 +6,8 @@ J=json.load(open('data.json')); T0=dt.date.fromisoformat(J['today']); span=J['ti
 V='厚木北 厚木南 依知北 依知南 睦合北 睦合西 荻野 小鮎 南毛利 相川 緑ヶ丘 森の里 上荻野'.split()
 assert set(J['venues'])==set(V),'missing venues: %s'%(set(V)-set(J['venues']))
 m=T0.month+3; END=dt.date(T0.year+(m-1)//12,(m-1)%12+1,1)-dt.timedelta(1)
+if J.get('end'): END=dt.date.fromisoformat(J['end'])  # 1周版
+PER=f"　1周（{T0.month}/{T0.day}–{END.month}/{END.day}）" if J.get('end') else ''
 def full(s):
   a,b=map(int,s.split('/')); d=dt.date(T0.year,a,b); return d if d>=T0 else dt.date(T0.year+1,a,b)
 hd=re.findall(r'(\d\d/\d\d) (\S)',J['header']); days=[full(a) for a,_ in hd]
@@ -32,11 +34,12 @@ lab=lambda i:f"{days[i].month}/{days[i].day}"+('祝' if hd[i][1] not in '土日'
 pdfmetrics.registerFont(TTFont('N',glob.glob('f/node_modules/**/*100Thin.ttf',recursive=True)[0]))
 W,H=1190.551,841.89; TT='厚木公民馆 羽毛球空位'; ti=f'{TT} {T0} {span}'; out=J.get('out') or f"厚木公民馆预定13馆_{T0:%Y%m%d}-{span[-5:].replace(':','')}.pdf"
 c=canvas.Canvas(out,pagesize=(W,H)); c.setTitle(ti); pdfmetrics.registerFont(TTFont('T',os.path.join(os.path.dirname(os.path.abspath(__file__)),'title.ttf')))
-c.setFont('T',20); c.drawString(26,H-41,TT); c.setFont('N',14); c.drawString(26+pdfmetrics.stringWidth(TT,'T',20)+14,H-41,f'{T0} {span}')
-xs=[20]+[90+1080.6/len(K)*i for i in range(len(K)+1)]
+c.setFont('T',20); c.drawString(26,H-41,TT); c.setFont('N',14); c.drawString(26+pdfmetrics.stringWidth(TT,'T',20)+14,H-41,f'{T0} {span}{PER}')
+cw=min(1080.6/max(len(K),1),150 if J.get('end') else 1e9)
+xs=[20]+[90+cw*i for i in range(len(K)+1)]
 R=[(['时间段'],[[lab(i)] for i in K])]+[([f'{h}:00-{h+1}:00'],[[v+(' 新' if isnew(h,i,v) and (h,i,v) in C else '') for v in G.get((h,i),[])] for i in K]) for h in range(9,22)]
 y=56; ys=[y]
-for a,b in R: y+=6+11*max(1,*map(len,b)); ys.append(y)
+for a,b in R: y+=6+11*max([1,*map(len,b)]); ys.append(y)
 for h in range(9,22):
   for n,i in enumerate(K):
     for j,v in enumerate(G.get((h,i),[])):
@@ -86,6 +89,7 @@ def cell(h,i):
   return '<br>'.join(o)
 n=len(cur); gone=sorted((prev or set())-cur); dl=lambda x:(lambda d,h,v:f"{v}{int(d[5:7])}/{int(d[8:])} {int(h)}:00-{int(h)+1}:00")(*x.split())
 note=f'{n}格' if prev is None else f'{n}格，与上次相同' if not new and not gone else f'{n}格，'+'；'.join(([f'比上次新增{len(new)}格：'+'、'.join(map(dl,sorted(new)))] if new else [])+([f'比上次减少{len(gone)}格：'+'、'.join(map(dl,gone))] if gone else []))
+if not K: note+='，这一周没有开馆的土日祝'
 b=out[:-4]
 th=''.join(f'<th>{lab(i)}</th>' for i in K); tr=''.join(f'<tr><td>{h}:00-{h+1}:00</td>'+''.join(f'<td>{cell(h,i)}</td>' for i in K)+'</tr>' for h in range(9,22))
 box=lambda c:f'<span style="display:inline-block;width:26px;height:13px;border:1px solid #999;background:{c};vertical-align:-2px"></span> '

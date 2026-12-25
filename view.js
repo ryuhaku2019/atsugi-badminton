@@ -1,12 +1,18 @@
 // 只整理显示，不改数据。结果页：标题、连续空位提示、星期颜色；列表页：时间、格数、变化
 const TITLE = '厚木公民馆 羽毛球空位';
 (() => {
+  const week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   const table = document.querySelector('table');
+  if (week) document.body.classList.add('week');
+  // 2个月 / 1周 切换
+  const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = href; tabs.append(a); };
+  tab('2个月', !week, '../' + file); tab('1周', week, 'week/' + file);
+  document.querySelector('h1').after(tabs);
   if (table) {
     const h1 = document.querySelector('h1'), m = h1.textContent.match(/^(.*?)\s+(\d{4}-\d\d-\d\d)\s+(\S+)$/);
-    if (m) { h1.textContent = TITLE; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–'))); h1.append(w); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
+    if (m) { h1.textContent = TITLE; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); const e = new Date(m[2] + 'T00:00'); e.setDate(e.getDate() + 6); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–') + (week ? `　期间 ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}` : ''))); h1.append(w); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
     const nav = $('p').find(p => p.querySelector('a[href="./"]'));
     if (nav) { nav.className = 'nav'; [...nav.childNodes].forEach(n => n.nodeType === 3 && n.remove()); }
     const wrap = table.parentElement; if (wrap.tagName === 'DIV') { wrap.className = 'wrap'; wrap.tabIndex = 0; }
@@ -62,6 +68,6 @@ const TITLE = '厚木公民馆 羽毛球空位';
   if (first && first.q) {
     const c = el('a', 'last'); c.href = first.href; const n = el('span', 'n', parseInt(first.q)); n.append(el('small', '', '格空位'));
     const t = el('span'); t.append(el('div', 't', `最新 ${first.d}（${wk(first.d)}）${first.time}`), el('div', 'd', first.m.textContent.trim()));
-    c.append(n, t, el('span', 'go', '看空位表')); document.querySelector('h1').after(c);
+    c.append(n, t, el('span', 'go', '看空位表')); tabs.after(c);
   }
 })();

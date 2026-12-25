@@ -57,3 +57,9 @@ li.row{grid-template-columns:54px 1fr auto}li.row .by{grid-column:3;grid-row:1}l
 .info b{position:absolute;left:0;color:var(--ink)}
 .info span{display:inline-block;padding:0 8px;border-radius:5px;background:#e6f0ec;color:var(--court);font-weight:700;line-height:1.7}
 .legend+.info,.note+.info{margin:26px 0 0}
+.tabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 18px;border-radius:10px;background:#dde8e3}
+.tabs>*{padding:7px 22px;border-radius:7px;font-size:15px;font-weight:600;text-decoration:none;color:var(--court)}
+.tabs b{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}.tabs a:hover{background:#cfded7}
+.tabs+.last,.tabs+.info,.tabs+.nav{clear:both}
+.week .wrap{width:fit-content;max-width:100%}.week table{width:auto}.week td:not(:first-child),.week th:not(:first-child){min-width:130px}
+@media(max-width:640px){.week td:not(:first-child),.week th:not(:first-child){min-width:104px}.tabs{display:flex}.tabs>*{flex:1;text-align:center;padding:9px 0}}
