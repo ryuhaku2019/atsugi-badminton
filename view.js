@@ -35,6 +35,7 @@
     strip('新空位', fresh, 'g'); strip('连续2小时以上', long, 'y');
     let p = wrap.nextElementSibling; if (p && p.tagName === 'P') p.classList.add('note');
     const l = $('h3')[0]; if (l && l.nextElementSibling) l.nextElementSibling.classList.add('legend');
+    if (!document.querySelector('.ai')) { const a = el('p', 'ai'); a.innerHTML = '本页信息由 AI 自动生成，可能有错误，仅供参考。请以<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>的显示为准。'; document.body.append(a); }
     return;
   }
   document.body.classList.add('list');
