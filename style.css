@@ -33,8 +33,8 @@ td .c.y{background:var(--y);font-weight:700}td .c.g{background:var(--g);font-wei
 .legend span{border-radius:3px}
 /* 列表页 */
 .list{max-width:860px}
-.last{display:grid;grid-template-columns:auto 1fr auto;gap:4px 22px;align-items:center;background:var(--court);color:#fff;border-radius:12px;padding:20px 24px;margin:0 0 22px;text-decoration:none}
-.last:hover{background:var(--court2)}
+.last{display:grid;grid-template-columns:auto 1fr auto;gap:4px 22px;align-items:center;background:#174a7c;color:#fff;border-radius:12px;padding:20px 24px;margin:0 0 22px;text-decoration:none}
+.last:hover{background:#123a63}
 .last .n{font-size:46px;line-height:1;font-weight:700}.last .n small{font-size:17px;font-weight:500;margin-left:3px}
 .last .t{font-weight:600}.last .d{color:#cfe3db;font-size:14px}.last .go{font-weight:600;white-space:nowrap}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 12px}
