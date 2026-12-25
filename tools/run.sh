@@ -9,6 +9,7 @@ git pull -q --rebase --autostash origin main
 W=$(python3 -c "import json;s=json.load(open('data.json'))['stamp'];t=s[9:13];print(' 定时' if (t[:2] in '09 12 15 18 21'.split() and s[:11]!='20261225-18' or s[:11]=='20261225-19') and t[2:]<='35' else ' 手动')")
 python3 tools/build.py . "$2$W" "$3$W"
 python3 tools/week.py || echo "注意：1周版没有生成（2个月版不受影响）"
-git add week index.html results/*.pdf 厚木公民馆预定13馆_*.html
+python3 tools/stats.py || echo "注意：分析页没有更新（空位表不受影响）"
+git add stats week index.html results/*.pdf 厚木公民馆预定13馆_*.html
 git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "add $(python3 -c "import json;print(json.load(open('data.json'))['out'][:-4])")"
 git push -q origin HEAD:main && echo "已上传 $(git log -1 --format=%h)"

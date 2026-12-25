@@ -82,3 +82,14 @@ h1+.who{margin:0 0 14px;font-size:14px}.who+.tabs{display:flex;width:max-content
 /* 日文标题只在空格处换行 */
 .ja h1{word-break:keep-all;overflow-wrap:anywhere}.ja h1 .when{word-break:normal}
 @media(max-width:640px){.ja h1{font-size:min(31px,7.1vw)}}
+/* 分析页 */
+body[data-page=stats]{max-width:860px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px 18px;margin:0 0 14px}
+.card h2{font-size:18px;line-height:1.4;margin:0}.card .sub{margin:2px 0 12px;font-size:13px;color:var(--sub);line-height:1.6}.card .bars+.sub{margin:10px 0 0}
+.card.wait{background:#f8fafc;border-style:dashed}.card.wait .sub{font-size:14px;margin-bottom:0}.say:empty{display:none}
+.say{margin:0;padding-left:1.2em;line-height:1.8}.say li{padding:2px 0;border:0}
+.bar{display:grid;grid-template-columns:106px 1fr 56px;gap:0 12px;align-items:center;font-size:14px;line-height:1;padding:4px 0}
+.bar:hover{background:#f2f6fa}.bar .k{color:var(--ink);white-space:nowrap}.bar .v{font-weight:600;white-space:nowrap}
+.bar .tr{display:block;height:14px;border-left:1px solid #b9c5d1}.bar i{display:block;height:100%;background:var(--court);border-radius:0 4px 4px 0;min-width:0}
+.foot{font-size:13px;color:var(--sub);margin:4px 2px 0}
+@media(max-width:640px){.card{padding:14px 14px 16px}.bar{grid-template-columns:98px 1fr 50px;gap:0 10px}}

@@ -5,7 +5,7 @@ const JA = LANG === 'ja', T = (zh, ja) => JA ? ja : zh;
 const TITLE = T('厚木公民馆 羽毛球空位', '厚木 バドミントン空き情報');
 const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期，例如 '20270104'：这天以前的记录仍显示「测试中」
 (() => {
-  const week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
+  const stats = document.body.dataset.page === 'stats', week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   // 来源标签：Claude 定时 / Claude 手动 / Muse 手动，后面加「测试」。没有署名的是 muse 早期的记录
@@ -29,7 +29,8 @@ const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期�
   if (!table) infoJa();
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
-  tab(T('2个月', '2か月'), !week, '../' + file); tab(T('1周', '1週間'), week, 'week/' + file);
+  tab(T('2个月', '2か月'), !week && !stats, '../' + file); tab(T('1周', '1週間'), week, (stats ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week ? '../' : '') + 'stats/');
+  if (stats) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
   // 备注翻译：与上次相同 / 比上次新增N格：… / 这一周没有开馆的土日祝
   const noteJa = t => t.split(/[；，]/).map(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/); return x ? `前回より${x[2]}枠${/新增|多/.test(x[1]) ? '増' : '減'}：${x[3].replace(/回来了|没了/g, '')}` : wordJa(s); }).join('、');

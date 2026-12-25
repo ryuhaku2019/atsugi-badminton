@@ -8,8 +8,9 @@ for i in 1 2 3; do
   O=$(python3 tools/muse.py "$F" 2>&1); C=$?; echo "$O"
   if [ $C = 0 ]; then
     if P=$(python3 tools/build.py . Muse "by Muse" 2>&1 && python3 tools/week.py 2>&1); then
+      python3 tools/stats.py || echo 分析页没有更新
       echo "$P"; O="成功：两个版本都已更新
-$(echo "$P" | sed -n 's/^NOTE: //p' | head -1)"; git add week index.html results/*.pdf 厚木公民馆预定13馆_*.html
+$(echo "$P" | sed -n 's/^NOTE: //p' | head -1)"; git add stats week index.html results/*.pdf 厚木公民馆预定13馆_*.html
     else echo "$P"; git reset -q --hard "origin/$B"; git clean -qfd -- . ':!f'; C=1; O="没有更新页面，生成程序出错，请告诉 Claude：
 $(echo "$P" | tail -3)"; fi
   fi
