@@ -35,7 +35,7 @@
     strip('新空位', fresh, 'g'); strip('连续2小时以上', long, 'y');
     let p = wrap.nextElementSibling; if (p && p.tagName === 'P') p.classList.add('note');
     const l = $('h3')[0]; if (l && l.nextElementSibling) l.nextElementSibling.classList.add('legend');
-    if (!document.querySelector('.ai')) { const a = el('p', 'ai'); a.innerHTML = '本页信息由 AI 自动生成，可能有错误，仅供参考。请以<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>的显示为准。'; document.body.append(a); }
+    if (!document.querySelector('.ai')) { const a = el('p', 'ai'); a.innerHTML = '本页信息由 AI 自动生成，可能有错误，仅供参考。请以<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>的显示为准。'; const b = el('p', 'plan'); b.innerHTML = '<b>每天自动更新4次</b> <span>9:20</span> <span>13:20</span> <span>18:20</span> <span>21:20</span> 左右（日本时间，更新前约10分钟查询）。另外会不定期手动更新。'; document.body.append(a, b); }
     return;
   }
   document.body.classList.add('list');

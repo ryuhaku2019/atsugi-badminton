@@ -17,6 +17,6 @@ def render(entries):
         out.append(f'<details{" open" if i == 0 else ""}><summary>{D:%Y-%m-%d}（{"月火水木金土日"[D.weekday()]}）　{len(g)}条　最新 {t[:2]}:{t[2:4]}</summary><ul>{li}</ul></details>')
     return ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆预定13馆</title>'
             '<link rel="stylesheet" href="style.css"><script defer src="view.js"></script>'
-            '<h1>厚木公民馆预定13馆</h1>' + PLAN + '\n'.join(out) + '\n' + AI + '\n')
+            '<h1>厚木公民馆预定13馆</h1>' + PLAN + AI + '\n'.join(out) + '\n')
 if __name__ == '__main__':
     t = open('index.html').read(); open('index.html', 'w').write(render(parse(t)))
