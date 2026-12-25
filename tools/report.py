@@ -48,8 +48,7 @@ for (a,b),q in zip(R,ys):
   for x,cell in zip(xs,[a]+b):
     for j,s in enumerate(cell): c.drawString(x+6,H-q-12-11*j,s)
 c.setFont('N',11)
-c.drawString(26,H-y-22,'检索条件：下拉只勾「バドミントン（公）」；13馆（去掉玉川、子ども科学館、保健福祉センター）；周六日+祝日')
-c.drawString(26,H-y-37,f'9:00-22:00适用于13馆全部，{T0}至{END}；用网站「1ヵ月」表示查询，日期看表头；每格1小时，○才填，连续不合并；休馆日不列；只查不订。')
+y-=42
 pt=f"上一次查询：{P['time']}" if prev is not None else '首次运行，没有上一次，不标记新空位'
 c.setFont('N',13); c.drawString(26,H-y-64,'颜色标记说明'); c.setFont('N',11)
 for k,(rgb,n,t) in enumerate([((1,.85,.3),'黄色','同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。'),
@@ -89,5 +88,5 @@ note=f'{n}格' if prev is None else f'{n}格，与上次相同' if not new and n
 b=out[:-4]
 th=''.join(f'<th>{lab(i)}</th>' for i in K); tr=''.join(f'<tr><td>{h}:00-{h+1}:00</td>'+''.join(f'<td>{cell(h,i)}</td>' for i in K)+'</tr>' for h in range(9,22))
 box=lambda c:f'<span style="display:inline-block;width:26px;height:13px;border:1px solid #999;background:{c};vertical-align:-2px"></span> '
-open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆预定13馆</title><style>table{{border-collapse:collapse;font-size:12px}}td,th{{border:1px solid #999;padding:3px;white-space:nowrap}}th{{background:#eee}}td span{{display:inline-block;padding:0 2px}}</style><h1>{ti}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}条件：バドミントン（公）13馆，周六日祝9-22，至{END}。只查不订。</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
+open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆预定13馆</title><style>table{{border-collapse:collapse;font-size:12px}}td,th{{border:1px solid #999;padding:3px;white-space:nowrap}}th{{background:#eee}}td span{{display:inline-block;padding:0 2px}}</style><h1>{ti}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
 json.dump(note,open('note.json','w'),ensure_ascii=False); print('NOTE:',note)
