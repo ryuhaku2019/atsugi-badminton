@@ -34,7 +34,7 @@ function keyDates(now = Date.now()) {
   const infoJa = () => { const i = document.querySelector('.info'); if (JA && i) i.innerHTML = INFO_JA([...i.querySelectorAll('span')].map(x => x.textContent)); };
   if (!table) infoJa();
   // 关于本站：每一页的最后一行
-  const about = el('p', 'about'); about.append(el('b', '', T('关于本站', 'このサイトについて')), T('　个人制作的非营利网站，用于学习 AI 自动化和数据分析。内容可能有误，请以官方系统为准。', '　個人が制作した非営利サイトです。AIによる自動化とデータ分析の学習を目的としています。内容に誤りがある場合があります。正しい情報は公式システムでご確認ください。'));
+  const about = el('p', 'about'); about.append(el('b', '', T('关于本站', 'このサイトについて')), T('　本站为个人制作，仅供个人学习使用。如用于其他用途，由使用者自行负责。内容可能有误，请以官方系统为准。', '　個人が学習目的で制作したサイトです。個人の学習以外の目的で利用される場合は、ご自身の責任でお願いします。内容に誤りがある場合があります。正しい情報は公式システムでご確認ください。'));
   document.body.append(about);
   // 列表页：上面只放3行摘要，完整说明移到最下面，手机上一打开就能看到列表
   const box = document.querySelector('.info');
