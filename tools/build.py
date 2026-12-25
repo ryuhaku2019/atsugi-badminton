@@ -1,8 +1,10 @@
 """和页面上最新一条比较，生成 HTML/PDF 和列表页。用法: build.py 输出文件夹（正式用 .）"""
+from index import parse, render
 import json, re, sys, html, pathlib, shutil, runpy
 O = pathlib.Path(sys.argv[1]); (O/'results').mkdir(parents=True, exist_ok=True)
 BY = sys.argv[2]; IDX = sys.argv[3]
-idx = open('index.html').read(); last = re.search(r'href="([^"]*_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*)\.html"', idx)
+idx = open('index.html').read(); newest = max((n for n, _ in parse(idx)), key=lambda n: re.search(r'\d{8}-\d+$', n)[0].ljust(15, '0'))
+last = re.search(r'^(.*_(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*)$', newest)
 t = open(last[1]+'.html').read(); y, m = int(last[2]), int(last[3]); hd = re.findall(r'<th>(.*?)</th>', t)[1:]; op = []
 for h, r in re.findall(r'<tr><td>(\d+):00-.*?</td>(.*?)</tr>', t):
     for d, c in zip(hd, re.findall(r'<td>(.*?)</td>', r)):
@@ -15,4 +17,4 @@ runpy.run_path('tools/report.py')
 note = json.load(open('note.json'))
 shutil.move(n+'.pdf', O/'results'/(n+'.pdf'))
 if str(O) != '.': shutil.move(n+'.html', O/(n+'.html'))
-(O/'index.html').write_text(idx.replace('<ul>', f'<ul><li><a href="{n}.html">{n}</a><br>(备注:{note}，{IDX})</li>', 1))
+(O/'index.html').write_text(render([(n, f'备注:{note}，{IDX}')] + parse(idx)))

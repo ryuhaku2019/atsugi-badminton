@@ -4,3 +4,4 @@ data.json
 state.json
 state_new.json
 note.json
+__pycache__/
