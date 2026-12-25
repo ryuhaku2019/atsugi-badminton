@@ -1,6 +1,8 @@
 """列表页：把所有记录按日期分组，最新一天展开，其他收起。单独运行 = 重新整理 index.html"""
 import re, datetime as dt
 from itertools import groupby
+# 定期更新的说明。改了定时任务的时间，这里也要改
+PLAN = '<p class="plan"><b>每天自动更新4次</b> <span>9:20</span> <span>13:20</span> <span>18:20</span> <span>21:20</span> 左右（日本时间，更新前约10分钟查询）</p>\n'
 def parse(t):
     e = re.findall(r'<li><a href="([^"]+)\.html">[^<]*</a>(?:<br>\s*\((.*?)\))?\s*</li>', t, re.S)
     assert len(e) == t.count('<li>'), f"有认不出的记录: {t.count('<li>')} 条里只认出 {len(e)} 条"
@@ -14,6 +16,6 @@ def render(entries):
         out.append(f'<details{" open" if i == 0 else ""}><summary>{D:%Y-%m-%d}（{"月火水木金土日"[D.weekday()]}）　{len(g)}条　最新 {t[:2]}:{t[2:4]}</summary><ul>{li}</ul></details>')
     return ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆预定13馆</title>'
             '<link rel="stylesheet" href="style.css"><script defer src="view.js"></script>'
-            '<h1>厚木公民馆预定13馆</h1>' + '\n'.join(out) + '\n')
+            '<h1>厚木公民馆预定13馆</h1>' + PLAN + '\n'.join(out) + '\n')
 if __name__ == '__main__':
     t = open('index.html').read(); open('index.html', 'w').write(render(parse(t)))

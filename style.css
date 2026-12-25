@@ -36,6 +36,9 @@ td .c.y{background:var(--y);font-weight:700}td .c.g{background:var(--g);font-wei
 .last:hover{background:var(--court2)}
 .last .n{font-size:46px;line-height:1;font-weight:700}.last .n small{font-size:17px;font-weight:500;margin-left:3px}
 .last .t{font-weight:600}.last .d{color:#cfe3db;font-size:14px}.last .go{font-weight:600;white-space:nowrap}
+.plan{margin:0 0 22px;font-size:14px;color:var(--sub);line-height:2.1}.plan b{color:var(--ink);margin-right:6px}
+.plan span{display:inline-block;padding:0 9px;margin-right:3px;border:1px solid #b9cdc4;border-radius:6px;background:var(--card);color:var(--court);font-weight:700;line-height:1.7}
+.last+.plan{margin-top:-8px}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 12px}
 summary{cursor:pointer;padding:13px 18px;font-size:16px;font-weight:700}
 summary small{font-weight:400;color:var(--sub);font-size:14px;margin-left:10px}
