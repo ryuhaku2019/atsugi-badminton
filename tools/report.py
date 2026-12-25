@@ -30,8 +30,9 @@ closed=[s=='休館' for _,s in cells(J['closed_row'])]; assert len(closed)==len(
 K=[i for i,d in enumerate(days) if d<=END and (not closed[i] or any((h,i) in G for h in range(9,22)))]
 lab=lambda i:f"{days[i].month}/{days[i].day}"+('祝' if hd[i][1] not in '土日' else hd[i][1])
 pdfmetrics.registerFont(TTFont('N',glob.glob('f/node_modules/**/*100Thin.ttf',recursive=True)[0]))
-W,H=1190.551,841.89; ti=f'厚木公民馆预定13馆 {T0} {span}'; out=J.get('out') or f"厚木公民馆预定13馆_{T0:%Y%m%d}-{span[-5:].replace(':','')}.pdf"
-c=canvas.Canvas(out,pagesize=(W,H)); c.setTitle(ti); c.setFont('N',16); c.drawString(26,H-41,ti)
+W,H=1190.551,841.89; TT='厚木公民馆 羽毛球空位'; ti=f'{TT} {T0} {span}'; out=J.get('out') or f"厚木公民馆预定13馆_{T0:%Y%m%d}-{span[-5:].replace(':','')}.pdf"
+c=canvas.Canvas(out,pagesize=(W,H)); c.setTitle(ti); pdfmetrics.registerFont(TTFont('T',os.path.join(os.path.dirname(os.path.abspath(__file__)),'title.ttf')))
+c.setFont('T',20); c.drawString(26,H-41,TT); c.setFont('N',14); c.drawString(26+pdfmetrics.stringWidth(TT,'T',20)+14,H-41,f'{T0} {span}')
 xs=[20]+[90+1080.6/len(K)*i for i in range(len(K)+1)]
 R=[(['时间段'],[[lab(i)] for i in K])]+[([f'{h}:00-{h+1}:00'],[[v+(' 新' if isnew(h,i,v) and (h,i,v) in C else '') for v in G.get((h,i),[])] for i in K]) for h in range(9,22)]
 y=56; ys=[y]
@@ -88,5 +89,5 @@ note=f'{n}格' if prev is None else f'{n}格，与上次相同' if not new and n
 b=out[:-4]
 th=''.join(f'<th>{lab(i)}</th>' for i in K); tr=''.join(f'<tr><td>{h}:00-{h+1}:00</td>'+''.join(f'<td>{cell(h,i)}</td>' for i in K)+'</tr>' for h in range(9,22))
 box=lambda c:f'<span style="display:inline-block;width:26px;height:13px;border:1px solid #999;background:{c};vertical-align:-2px"></span> '
-open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆预定13馆</title><link rel="stylesheet" href="style.css"><script defer src="view.js"></script><h1>{ti}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
+open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="style.css"><script defer src="view.js"></script><h1>{ti}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
 json.dump(note,open('note.json','w'),ensure_ascii=False); print('NOTE:',note)

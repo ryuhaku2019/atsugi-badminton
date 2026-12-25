@@ -1,11 +1,12 @@
 // 只整理显示，不改数据。结果页：标题、连续空位提示、星期颜色；列表页：时间、格数、变化
+const TITLE = '厚木公民馆 羽毛球空位';
 (() => {
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   const table = document.querySelector('table');
   if (table) {
     const h1 = document.querySelector('h1'), m = h1.textContent.match(/^(.*?)\s+(\d{4}-\d\d-\d\d)\s+(\S+)$/);
-    if (m) { h1.textContent = m[1]; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–'))); h1.append(w); document.title = `${m[2]} ${m[3]} ${m[1]}`; }
+    if (m) { h1.textContent = TITLE; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–'))); h1.append(w); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
     const nav = $('p').find(p => p.querySelector('a[href="./"]'));
     if (nav) { nav.className = 'nav'; [...nav.childNodes].forEach(n => n.nodeType === 3 && n.remove()); }
     const wrap = table.parentElement; if (wrap.tagName === 'DIV') { wrap.className = 'wrap'; wrap.tabIndex = 0; }

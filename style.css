@@ -1,11 +1,12 @@
 /* 厚木公民馆预定13馆：列表页和每次结果共用。文件内容不靠它，去掉也能看 */
 :root{--ink:#15241f;--sub:#5f6f69;--line:#dfe6e2;--bg:#f4f7f5;--card:#fff;--court:#0e5a46;--court2:#0a4535;--y:#ffd94d;--g:#b8ebad;--sat:#1f5fbf;--sun:#c8372d;color-scheme:light}
+@font-face{font-family:Title;src:url(title.woff2) format('woff2');font-display:swap} /* 站酷快乐体，SIL OFL；只含标题的字 */
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1500px;padding:20px 24px 56px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--court);text-underline-offset:3px}
 a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #7fb9a6;outline-offset:2px}
-h1{font-size:22px;line-height:1.35;margin:0 0 14px;font-weight:700}
-h1 .when{display:block;font-size:30px;letter-spacing:-.01em}
+h1{font:400 38px/1.25 Title,system-ui,sans-serif;font-synthesis:none;margin:0 0 16px}
+h1 .when{display:block;margin-top:6px;font-synthesis:weight;font:700 24px/1.35 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif}
 h1 .when small{font-size:17px;font-weight:500;color:var(--sub);margin-left:10px;letter-spacing:0}
 h3{font-size:15px;margin:26px 0 6px}
 /* 结果页 */
@@ -47,7 +48,7 @@ li.row a{font-size:17px;font-weight:700;text-decoration:none}li.row a::after{con
 li.row .q{font-weight:600}li.row .by{white-space:nowrap}li.row .m,li.row .by{color:var(--sub);font-size:14px}
 li.row .m .up{background:var(--g);color:var(--ink);border-radius:4px;padding:1px 7px;font-weight:700}
 li.row .m .dn{background:#e7ebe9;color:var(--ink);border-radius:4px;padding:1px 7px;font-weight:700}
-@media(max-width:640px){body{padding:14px 12px 40px}h1 .when{font-size:25px}h1 .when small{display:block;margin:0}
+@media(max-width:640px){body{padding:14px 12px 40px}h1{font-size:31px}h1 .when{font-size:21px}h1 .when small{display:block;margin:0}
 .nav a{padding:10px 20px}.last{grid-template-columns:auto 1fr;padding:16px 18px}.last .go{grid-column:1/-1}.last .n{font-size:40px}
 li.row{grid-template-columns:54px 1fr auto}li.row .by{grid-column:3;grid-row:1}li.row .m{grid-column:1/-1;grid-row:2}th,td{padding:7px 6px}}
 @media print{body{background:#fff;padding:0;max-width:none}.nav{display:none}.wrap{border:0;overflow:visible!important}table{font-size:9px}th,td{padding:2px}}
