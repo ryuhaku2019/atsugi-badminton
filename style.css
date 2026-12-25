@@ -108,7 +108,7 @@ body[data-page]{max-width:860px}
 .last{grid-template-columns:auto 1fr auto;gap:2px 14px;padding:13px 16px}.last .go{grid-column:auto;font-size:0}.last .go::after{content:"›";font-size:28px;line-height:1}.last .n{font-size:36px}.last .n small{font-size:14px}.last .t{font-size:14px}.last .d{font-size:13px}}
 .about{margin:22px 2px 0;font-size:12px;line-height:1.7;color:var(--sub)}.about b{font-weight:600}
 /* 空位表页面的底色跟来源标签一致：Muse 手动=浅蓝，Claude 手动=浅橙，Claude 定时=深一点的橙 */
-.by-mu{--bg:#e4eeff;--tab:#cddffb;--th:#e4eeff;--line:#cfdcf0}.by-cm{--bg:#fbe9e2;--tab:#f3d5c8;--th:#fbeee8;--line:#ecd7cd}.by-ca{--bg:#f6d8ca;--tab:#eab9a2;--th:#fbeae2;--line:#ebcdc0}
+.by-mu{--bg:#e4eeff;--tab:#cddffb;--th:#e4eeff;--line:#cfdcf0}.by-cm{--bg:#fbe9e2;--tab:#f3d5c8;--th:#fbeee8;--line:#ecd7cd}.by-ca{--bg:#efc2ae;--tab:#e3a88f;--th:#f9e1d6;--line:#e6c0b0}
 body[class*=by-]{--sub:#4d5863;--sun:#b3261e;--sat:#1b55ad}
 body[class*=by-] .tabs,body[class*=by-] .lang{background:var(--tab)}body[class*=by-] th,body[class*=by-] th:first-child,body[class*=by-] td:first-child{background:var(--th)}
 body[class*=by-] td:first-child,body[class*=by-] th:first-child{border-right-color:var(--tab)}body[class*=by-] .tabs a:hover,body[class*=by-] .lang a:hover{background:#ffffff66}
