@@ -23,7 +23,8 @@ if list(hall) != V: err.append(f'馆不齐或顺序不对，缺: {set(V)-set(hal
 out = {}
 for v, h in hall.items():
     if h['b']-h['t'] != 3*N+3: err.append(f"{v}: 列数不对（{h['b']-h['t']}，应为 {3*N+3}）")
-    if h['n'] != sum(len(r)-1 for r in h['rows']): err.append(f"{v}: 含○行数 {h['n']}，抄到 {sum(len(r)-1 for r in h['rows'])}")
+    r, c = len(h['rows']), sum(len(x)-2 for x in h['rows'])  # 网页有时把格内文字也算一行，所以有两种正确值
+    if h['n'] not in (r+c, r+2*c): err.append(f"{v}: 含○行数 {h['n']}，抄到 {r}行{c}格，应为 {r+c} 或 {r+2*c}")
     out[v] = []
     for t, r, *c in h['rows']:
         if r != h['b']+1+(t-9)*(2*N+1): err.append(f'{v} {t}点: 行编号不对'); continue
