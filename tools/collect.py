@@ -1,11 +1,12 @@
 """raw.txt（从网页读到的编号）-> data.json。任何检查不过就报错退出，不生成结果。
 raw.txt 格式:
+时间 2026-12-25 09:07 09:12           接力时必须有；不接力可省略
 日期 12/26 土 12/27 日 ...            第一个馆表头整行原文
 休馆 0900- × 0900- × ...             第一个馆 0900 整行原文
 馆 厚木北 <table编号> <第二个rowgroup编号> <含○的行数>     没有○的馆: 馆 厚木北 <table> <rowgroup> 0
 09 <row编号> <○格编号> <○格编号> ...
 （编号只写数字）"""
-import re, json, sys, datetime as dt
+import re, json, sys, glob, datetime as dt
 from zoneinfo import ZoneInfo
 V = '厚木北 厚木南 依知北 依知南 睦合北 睦合西 荻野 小鮎 南毛利 相川 緑ヶ丘 森の里 上荻野'.split()
 start = sys.argv[1]; now = dt.datetime.now(ZoneInfo('Asia/Tokyo')); T = now.date(); err = []
@@ -13,7 +14,11 @@ H = closed = None; hall = {}; cur = None
 for l in open('raw.txt').read().splitlines():
     f = l.split()
     if not f: continue
-    if f[0] == '日期': H = l[3:].strip()
+    if f[0] == '时间':  # 接力用: 时间 YYYY-MM-DD 开始HH:MM 结束HH:MM（日本时间）
+        real = now; now = dt.datetime.strptime(f[1]+' '+f[3], '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Asia/Tokyo')); T = now.date(); start = f[2]
+        if not dt.timedelta(minutes=-2) <= real-now <= dt.timedelta(minutes=60): err.append(f'数据不是最近1小时内的: {l}')
+        if glob.glob(f'厚木公民馆预定13馆_{now:%Y%m%d-%H%M}*.html'): err.append(f'这份数据已经上传过: {l}')
+    elif f[0] == '日期': H = l[3:].strip()
     elif f[0] == '休馆': closed = l[3:].strip()
     elif f[0] == '馆': cur = f[1]; hall[cur] = dict(t=int(f[2]), b=int(f[3]), n=int(f[4]), rows=[])
     else: hall[cur]['rows'].append([int(x) for x in f])
