@@ -41,7 +41,7 @@ LANGS=dict(
 W,H=1190.551,841.89; out=J.get('out') or f"厚木公民馆预定13馆_{T0:%Y%m%d}-{span[-5:].replace(':','')}.pdf"
 for lang,L in LANGS.items():
   TT=L['title']; NF,TF='N'+lang,'T'+lang; HERE=os.path.dirname(os.path.abspath(__file__))
-  pdfmetrics.registerFont(TTFont(NF,glob.glob(f"f/node_modules/@expo-google-fonts/{L['font']}/**/*100Thin.ttf",recursive=True)[0])); pdfmetrics.registerFont(TTFont(TF,HERE+'/'+L['tfont']))
+  pdfmetrics.registerFont(TTFont(NF,glob.glob(f"f/node_modules/@expo-google-fonts/{L['font']}/**/*500Medium.ttf",recursive=True)[0])); pdfmetrics.registerFont(TTFont(TF,HERE+'/'+L['tfont']))
   c=canvas.Canvas(out if lang=='zh' else out[:-4]+'_ja.pdf',pagesize=(W,H)); c.setTitle(f'{TT} {T0} {span}')
   c.setFont(TF,20); c.drawString(26,H-41,TT); c.setFont(NF,14); c.drawString(26+pdfmetrics.stringWidth(TT,TF,20)+14,H-41,f'{T0} {span}'+L['per'])
   cw=min(1080.6/max(len(K),1),150 if J.get('end') else 1e9)
