@@ -1,0 +1,2 @@
+第1次失败: TimeoutError('Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "https://www.shisetsu.net/yoyaku/", waiting until "networkidle"\n')
+第2次失败: TimeoutError('Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "https://www.shisetsu.net/yoyaku/", waiting until "networkidle"\n')
