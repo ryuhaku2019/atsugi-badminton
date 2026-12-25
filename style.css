@@ -106,3 +106,4 @@ body[data-page]{max-width:860px}
 .list .last{margin-bottom:14px}.list details+.info{margin-top:22px}
 @media(max-width:640px){.brief{padding:7px 14px;font-size:13px}.brief p{grid-template-columns:64px 1fr}
 .last{grid-template-columns:auto 1fr auto;gap:2px 14px;padding:13px 16px}.last .go{grid-column:auto;font-size:0}.last .go::after{content:"›";font-size:28px;line-height:1}.last .n{font-size:36px}.last .n small{font-size:14px}.last .t{font-size:14px}.last .d{font-size:13px}}
+.about{margin:22px 2px 0;font-size:12px;line-height:1.7;color:var(--sub)}.about b{font-weight:600}

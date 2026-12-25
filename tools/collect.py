@@ -44,6 +44,7 @@ y = lambda a, b: (lambda d: d if d >= T else d.replace(year=T.year+1))(dt.date(T
 last = max(y(int(a), int(b)) for a, b, _ in D); need = END
 while need.weekday() < 5: need -= dt.timedelta(1)
 if last < need: err.append(f'表头只到 {last}，不够到 {END}')
+if err and all(e.startswith('这份数据已经上传过') for e in err): print('正常：这份数据已经上传过，不用再做。'+err[0]); sys.exit(3)
 if err: print('检查不通过，不生成结果:'); print('\n'.join(err)); sys.exit(1)
 json.dump(dict(today=str(T), time=f'{start}-{now:%H:%M}', stamp=f'{now:%Y%m%d-%H%M%S}', header=H, closed_row=closed, venues=out), open('data.json', 'w'), ensure_ascii=False)
 print('检查通过: 13馆', N, '个日期', sum(len(re.findall('○', r)) for a in out.values() for r in a), '个○（含范围外）')

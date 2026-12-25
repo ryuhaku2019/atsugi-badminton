@@ -40,11 +40,14 @@ function keyDates(now = Date.now()) {
     row(T('下次开抢', '次の受付'), a(`${k.date.replace('） ', '）')} 9:00`, link((week ? '../' : '') + 'guide/')), T(`　${k.use}月的场地`, `　${k.use}月分`));
     row(T('自动更新', '自動更新'), [...box.querySelectorAll('span')].map(x => x.textContent).join('・'));
     row(T('注意', 'ご注意'), T('AI 生成，请以', 'AI作成。正しくは'), a(T('官方系统', '公式システム'), 'https://www.shisetsu.net/yoyaku/'), T('为准', 'で確認'));
-    box.before(b); document.body.append(box);
+    box.before(b); about.before(box);
   }
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
   tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('攻略', '攻略'), guide, (week || sub ? '../' : '') + 'guide/');
+  // 关于本站：每一页的最后一行
+  const about = el('p', 'about'); about.append(el('b', '', T('关于本站', 'このサイトについて')), T('　个人制作的非营利网站，用于学习 AI 自动化和数据分析。内容可能有误，请以官方系统为准。', '　個人が制作した非営利サイトです。AIによる自動化とデータ分析の学習を目的としています。内容に誤りがある場合があります。正しい情報は公式システムでご確認ください。'));
+  document.body.append(about);
   if (sub) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
   // 备注翻译：与上次相同 / 比上次新增N格：… / 这一周没有开馆的土日祝
@@ -88,7 +91,7 @@ function keyDates(now = Date.now()) {
       g.textContent = ''; ['黄色：同じ館で2時間以上続けて空いている枠。館名の後に「新」があるものは、新しい空きでもあります。', `黄緑色：新しい空き。前回は空いておらず、今回空いた1時間だけの枠です。${pt ? `（前回の確認：${pt.trim()}）` : ''}`, '色なし：前回から空いている1時間だけの枠。', '予約が入った枠：表から消えます（印は付きません）。'].forEach((x, i) => { if (i) g.append(el('br')); if (box[i]) g.append(box[i], ' '); g.append(x); });
     }
     if (JA && p && p.tagName === 'P') { const x = p.textContent.match(/^(\d+)格(?:，(.*?))?。/); if (x) p.textContent = `空き${x[1]}枠${x[2] ? '、' + noteJa(x[2]) : ''}。`; }
-    if (!document.querySelector('.info')) document.body.insertAdjacentHTML('beforeend', '<div class="info"><p><b>自动更新</b>每天 <span>9:25</span> <span>12:25</span> <span>15:25</span> <span>18:25</span> <span>21:25</span> 左右，共5次（日本时间，更新前约15分钟查询）</p><p><b>手动更新</b>不定期</p><p><b>注意</b>由 AI 自动生成，可能有错误，仅供参考。请以<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>的显示为准</p></div>'); infoJa();
+    if (!document.querySelector('.info')) about.insertAdjacentHTML('beforebegin', '<div class="info"><p><b>自动更新</b>每天 <span>9:25</span> <span>12:25</span> <span>15:25</span> <span>18:25</span> <span>21:25</span> 左右，共5次（日本时间，更新前约15分钟查询）</p><p><b>手动更新</b>不定期</p><p><b>注意</b>由 AI 自动生成，可能有错误，仅供参考。请以<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>的显示为准</p></div>'); infoJa();
     return;
   }
   document.body.classList.add('list');
