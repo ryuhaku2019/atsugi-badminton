@@ -36,7 +36,7 @@ dr=f"{T0.month}/{T0.day}–{END.month}/{END.day}"
 LANGS=dict(
  zh=dict(title='厚木公民馆 羽毛球空位',tfont='title.ttf',font='noto-sans-sc',per=f'　1周（{dr}）' if J.get('end') else '',time='时间段',legend='颜色标记说明',items=[
   '黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。',f'浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）','无底色：上一次就有的单独1小时空位。','已被订走的空位：直接从表里消失，不另作标记。']),
- ja=dict(title='厚木市公民館 バドミントン空き状況',tfont='title_ja.ttf',font='noto-sans-jp',per=f'　1週間（{dr}）' if J.get('end') else '',time='時間帯',legend='色の見方',items=[
+ ja=dict(title='厚木 バドミントン空き',tfont='title_ja.ttf',font='noto-sans-jp',per=f'　1週間（{dr}）' if J.get('end') else '',time='時間帯',legend='色の見方',items=[
   '黄色：同じ館で2時間以上続けて空いている枠。館名の後に「新」があるものは、新しい空きでもあります。',f'黄緑色：新しい空き。前回は空いておらず、今回空いた1時間だけの枠です。（{ptj}）','色なし：前回から空いている1時間だけの枠。','予約が入った枠：表から消えます（印は付きません）。']))
 W,H=1190.551,841.89; out=J.get('out') or f"厚木公民馆预定13馆_{T0:%Y%m%d}-{span[-5:].replace(':','')}.pdf"
 for lang,L in LANGS.items():
@@ -100,5 +100,5 @@ if not K: note+='，这一周没有开馆的土日祝'
 b=out[:-4]
 th=''.join(f'<th>{lab(i)}</th>' for i in K); tr=''.join(f'<tr><td>{h}:00-{h+1}:00</td>'+''.join(f'<td>{cell(h,i)}</td>' for i in K)+'</tr>' for h in range(9,22))
 box=lambda c:f'<span style="display:inline-block;width:26px;height:13px;border:1px solid #999;background:{c};vertical-align:-2px"></span> '
-open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="style.css?v=11"><script defer src="view.js?v=11"></script><h1>{LANGS['zh']['title']} {T0} {span}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
+open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="style.css?v=12"><script defer src="view.js?v=12"></script><h1>{LANGS['zh']['title']} {T0} {span}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
 json.dump(note,open('note.json','w'),ensure_ascii=False); print('NOTE:',note)

@@ -2,7 +2,7 @@
 // 语言：?lang=ja / ?lang=zh 优先，其次是上次选的，默认中文。页面原文是中文，日文在这里翻译
 const LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); let v = q; try { v ||= localStorage.getItem('lang'); if (q === 'ja' || q === 'zh') localStorage.setItem('lang', q); } catch {} return v === 'ja' ? 'ja' : 'zh'; })();
 const JA = LANG === 'ja', T = (zh, ja) => JA ? ja : zh;
-const TITLE = T('厚木公民馆 羽毛球空位', '厚木市公民館 バドミントン空き状況');
+const TITLE = T('厚木公民馆 羽毛球空位', '厚木 バドミントン空き');
 const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期，例如 '20270104'：这天以前的记录仍显示「测试中」
 (() => {
   const week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
