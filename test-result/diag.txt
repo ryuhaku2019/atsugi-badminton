@@ -1,0 +1,6 @@
+== 诊断
+US
+2606:4700:10::ac42:a593 www.shisetsu.net.cdn.cloudflare.net www.shisetsu.net
+2606:4700:10::6814:1dfa www.shisetsu.net.cdn.cloudflare.net www.shisetsu.net
+https://www.shisetsu.net/yoyaku/ HTTP=403 connect=0.023803 tls=0.037777 total=0.061670
+https://www.city.atsugi.kanagawa.jp/ HTTP=200 connect=1.950367 tls=2.116329 total=2.621598

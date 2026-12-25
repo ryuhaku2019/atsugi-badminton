@@ -1,2 +1,4 @@
-第1次失败: TimeoutError('Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "https://www.shisetsu.net/yoyaku/", waiting until "networkidle"\n')
-第2次失败: TimeoutError('Page.goto: Timeout 30000ms exceeded.\nCall log:\n  - navigating to "https://www.shisetsu.net/yoyaku/", waiting until "networkidle"\n')
+HTTP 403 Just a moment...
+第1次失败: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_placeholder("施設名・曜日などを入力")\n')
+HTTP 403 Just a moment...
+第2次失败: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for get_by_placeholder("施設名・曜日などを入力")\n')
