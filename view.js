@@ -4,8 +4,14 @@ const LANG = (() => { const q = new URLSearchParams(location.search).get('lang')
 const JA = LANG === 'ja', T = (zh, ja) => JA ? ja : zh;
 const TITLE = T('厚木公民馆 羽毛球空位', '厚木 バドミントン空き情報');
 const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期，例如 '20270104'：这天以前的记录仍显示「测试中」
+// 重要日期（日本时间）。抽签：使用月3个月前的1日～月底申请，2个月前的1日抽签，当月月底前本予約；2个月前的2日9:00起先到先得
+function keyDates(now = Date.now()) {
+  const j = new Date(now + 9 * 36e5), y = j.getUTCFullYear(), m = j.getUTCMonth(), w = d => '日月火水木金土'[d.getUTCDay()], f = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}（${w(d)}）`, D = (a, b) => new Date(Date.UTC(y, m + a, b)), mon = a => D(a, 1).getUTCMonth() + 1;
+  const n = j.getUTCDate() === 1 || (j.getUTCDate() === 2 && j.getUTCHours() < 9) ? 0 : 1;
+  return { end: f(D(1, 0)), apply: mon(3), confirm: mon(2), draw: f(D(n, 1)), open: { date: f(D(n, 2)), use: mon(n + 2) } };
+}
 (() => {
-  const stats = document.body.dataset.page === 'stats', week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
+  const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', sub = stats || guide, week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   // 来源标签：Claude 定时 / Claude 手动 / Muse 手动，后面加「测试」。没有署名的是 muse 早期的记录
@@ -27,10 +33,13 @@ const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期�
   const INFO_JA = t => `<p><b>自動更新</b>毎日 ${t.map(x => `<span>${x}</span>`).join(' ')} ごろ、1日${t.length}回（日本時間。更新の約15分前に確認）</p><p><b>手動更新</b>不定期</p><p><b>ご注意</b>AIによる自動作成のため、誤りがある場合があります。参考としてご覧ください。正しい情報は<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>でご確認ください</p>`;
   const infoJa = () => { const i = document.querySelector('.info'); if (JA && i) i.innerHTML = INFO_JA([...i.querySelectorAll('span')].map(x => x.textContent)); };
   if (!table) infoJa();
+  // 列表页说明框最上面：下次开抢
+  const box = document.querySelector('.info');
+  if (!table && box) { const k = keyDates().open, p = el('p'); p.append(el('b', '', T('下次开抢', '次の受付')), el('strong', '', `${k.date} 9:00`), T(`　${k.use}月抽剩的场地，先到先得`, `　${k.use}月分の空き施設（先着順）`)); box.prepend(p); }
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
-  tab(T('2个月', '2か月'), !week && !stats, '../' + file); tab(T('1周', '1週間'), week, (stats ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week ? '../' : '') + 'stats/');
-  if (stats) { document.querySelector('h1').after(tabs); return; }
+  tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('攻略', '攻略'), guide, (week || sub ? '../' : '') + 'guide/');
+  if (sub) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
   // 备注翻译：与上次相同 / 比上次新增N格：… / 这一周没有开馆的土日祝
   const noteJa = t => t.split(/[；，]/).map(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/); return x ? `前回より${x[2]}枠${/新增|多/.test(x[1]) ? '増' : '減'}：${x[3].replace(/回来了|没了/g, '')}` : wordJa(s); }).join('、');

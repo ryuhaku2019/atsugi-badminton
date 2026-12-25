@@ -83,7 +83,7 @@ h1+.who{margin:0 0 14px;font-size:14px}.who+.tabs{display:flex;width:max-content
 .ja h1{word-break:keep-all;overflow-wrap:anywhere}.ja h1 .when{word-break:normal}
 @media(max-width:640px){.ja h1{font-size:min(31px,7.1vw)}}
 /* 分析页 */
-body[data-page=stats]{max-width:860px}
+body[data-page]{max-width:860px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px 18px;margin:0 0 14px}
 .card h2{font-size:18px;line-height:1.4;margin:0}.card .sub{margin:2px 0 12px;font-size:13px;color:var(--sub);line-height:1.6}.card .bars+.sub{margin:10px 0 0}
 .card.wait{background:#f8fafc;border-style:dashed}.card.wait .sub{font-size:14px;margin-bottom:0}.say:empty{display:none}
@@ -93,3 +93,10 @@ body[data-page=stats]{max-width:860px}
 .bar .tr{display:block;height:14px;border-left:1px solid #b9c5d1}.bar i{display:block;height:100%;background:var(--court);border-radius:0 4px 4px 0;min-width:0}
 .foot{font-size:13px;color:var(--sub);margin:4px 2px 0}
 @media(max-width:640px){.card{padding:14px 14px 16px}.bar{grid-template-columns:98px 1fr 50px;gap:0 10px}}
+/* 攻略页 */
+.info strong{color:var(--ink)}
+.card>h2+.say{margin-top:8px}
+.day{display:grid;grid-template-columns:150px 1fr;gap:2px 14px;padding:9px 12px;border-top:1px solid var(--line);line-height:1.6}.day:first-child{border-top:0}
+.day b{white-space:nowrap}.day.hot{background:var(--court);color:#fff;border:0;border-radius:8px}
+.tabs{max-width:100%}
+@media(max-width:640px){.day{grid-template-columns:1fr;padding:9px 10px}.tabs>*{padding:9px 4px}}
