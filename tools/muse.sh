@@ -7,7 +7,7 @@ for i in 1 2 3; do
   F=$(ls data/2*.txt 2>/dev/null | sort | tail -1); [ -n "$F" ] || { echo 没有数据; exit 0; }
   O=$(python3 tools/muse.py "$F" 2>&1); C=$?; echo "$O"
   if [ $C = 0 ]; then
-    if P=$(python3 tools/build.py . muse "by muse" 2>&1 && python3 tools/week.py 2>&1); then
+    if P=$(python3 tools/build.py . Muse "by Muse" 2>&1 && python3 tools/week.py 2>&1); then
       echo "$P"; O="成功：两个版本都已更新
 $(echo "$P" | sed -n 's/^NOTE: //p' | head -1)"; git add week index.html results/*.pdf 厚木公民馆预定13馆_*.html
     else echo "$P"; git reset -q --hard "origin/$B"; git clean -qfd -- . ':!f'; C=1; O="没有更新页面，生成程序出错，请告诉 Claude：
