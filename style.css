@@ -100,3 +100,9 @@ body[data-page]{max-width:860px}
 .day b{white-space:nowrap}.day.hot{background:var(--court);color:#fff;border:0;border-radius:8px}
 .tabs{max-width:100%}
 @media(max-width:640px){.day{grid-template-columns:1fr;padding:9px 10px}.tabs>*{padding:9px 4px}}
+/* 列表页上面的摘要 */
+.brief{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 16px;margin:0 0 14px;font-size:14px;line-height:1.9;color:var(--sub)}
+.brief p{display:grid;grid-template-columns:72px 1fr;margin:0}.brief b{color:var(--ink)}.brief a{font-weight:600}
+.list .last{margin-bottom:14px}.list details+.info{margin-top:22px}
+@media(max-width:640px){.brief{padding:7px 14px;font-size:13px}.brief p{grid-template-columns:64px 1fr}
+.last{grid-template-columns:auto 1fr auto;gap:2px 14px;padding:13px 16px}.last .go{grid-column:auto;font-size:0}.last .go::after{content:"›";font-size:28px;line-height:1}.last .n{font-size:36px}.last .n small{font-size:14px}.last .t{font-size:14px}.last .d{font-size:13px}}

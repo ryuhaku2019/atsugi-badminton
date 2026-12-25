@@ -33,9 +33,15 @@ function keyDates(now = Date.now()) {
   const INFO_JA = t => `<p><b>自動更新</b>毎日 ${t.map(x => `<span>${x}</span>`).join(' ')} ごろ、1日${t.length}回（日本時間。更新の約15分前に確認）</p><p><b>手動更新</b>不定期</p><p><b>ご注意</b>AIによる自動作成のため、誤りがある場合があります。参考としてご覧ください。正しい情報は<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>でご確認ください</p>`;
   const infoJa = () => { const i = document.querySelector('.info'); if (JA && i) i.innerHTML = INFO_JA([...i.querySelectorAll('span')].map(x => x.textContent)); };
   if (!table) infoJa();
-  // 列表页说明框最上面：下次开抢
+  // 列表页：上面只放3行摘要，完整说明移到最下面，手机上一打开就能看到列表
   const box = document.querySelector('.info');
-  if (!table && box) { const k = keyDates().open, p = el('p'); p.append(el('b', '', T('下次开抢', '次の受付')), el('strong', '', `${k.date} 9:00`), T(`　${k.use}月抽剩的场地，先到先得`, `　${k.use}月分の空き施設（先着順）`)); box.prepend(p); }
+  if (!table && !document.body.dataset.page && box) {
+    const k = keyDates().open, b = el('div', 'brief'), row = (h, ...v) => { const p = el('p'), x = el('span'); x.append(...v); p.append(el('b', '', h), x); b.append(p); }, a = (t, u) => { const n = el('a', '', t); n.href = u; return n; };
+    row(T('下次开抢', '次の受付'), a(`${k.date.replace('） ', '）')} 9:00`, link((week ? '../' : '') + 'guide/')), T(`　${k.use}月的场地`, `　${k.use}月分`));
+    row(T('自动更新', '自動更新'), [...box.querySelectorAll('span')].map(x => x.textContent).join('・'));
+    row(T('注意', 'ご注意'), T('AI 生成，请以', 'AI作成。正しくは'), a(T('官方系统', '公式システム'), 'https://www.shisetsu.net/yoyaku/'), T('为准', 'で確認'));
+    box.before(b); document.body.append(box);
+  }
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
   tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('攻略', '攻略'), guide, (week || sub ? '../' : '') + 'guide/');
