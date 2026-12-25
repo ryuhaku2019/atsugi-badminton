@@ -33,6 +33,9 @@ function keyDates(now = Date.now()) {
   const INFO_JA = t => `<p><b>自動更新</b>毎日 ${t.map(x => `<span>${x}</span>`).join(' ')} ごろ、1日${t.length}回（日本時間。更新の約15分前に確認）</p><p><b>手動更新</b>不定期</p><p><b>ご注意</b>AIによる自動作成のため、誤りがある場合があります。参考としてご覧ください。正しい情報は<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>でご確認ください</p>`;
   const infoJa = () => { const i = document.querySelector('.info'); if (JA && i) i.innerHTML = INFO_JA([...i.querySelectorAll('span')].map(x => x.textContent)); };
   if (!table) infoJa();
+  // 关于本站：每一页的最后一行
+  const about = el('p', 'about'); about.append(el('b', '', T('关于本站', 'このサイトについて')), T('　个人制作的非营利网站，用于学习 AI 自动化和数据分析。内容可能有误，请以官方系统为准。', '　個人が制作した非営利サイトです。AIによる自動化とデータ分析の学習を目的としています。内容に誤りがある場合があります。正しい情報は公式システムでご確認ください。'));
+  document.body.append(about);
   // 列表页：上面只放3行摘要，完整说明移到最下面，手机上一打开就能看到列表
   const box = document.querySelector('.info');
   if (!table && !document.body.dataset.page && box) {
@@ -45,9 +48,6 @@ function keyDates(now = Date.now()) {
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
   tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('攻略', '攻略'), guide, (week || sub ? '../' : '') + 'guide/');
-  // 关于本站：每一页的最后一行
-  const about = el('p', 'about'); about.append(el('b', '', T('关于本站', 'このサイトについて')), T('　个人制作的非营利网站，用于学习 AI 自动化和数据分析。内容可能有误，请以官方系统为准。', '　個人が制作した非営利サイトです。AIによる自動化とデータ分析の学習を目的としています。内容に誤りがある場合があります。正しい情報は公式システムでご確認ください。'));
-  document.body.append(about);
   if (sub) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
   // 备注翻译：与上次相同 / 比上次新增N格：… / 这一周没有开馆的土日祝
