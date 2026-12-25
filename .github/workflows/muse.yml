@@ -15,5 +15,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q reportlab jpholiday && npm i --silent --prefix f @expo-google-fonts/noto-sans-sc
+      - run: pip install -q reportlab jpholiday && npm i --silent --prefix f @expo-google-fonts/noto-sans-sc @expo-google-fonts/noto-sans-jp
       - run: bash tools/muse.sh "$GITHUB_REF_NAME"

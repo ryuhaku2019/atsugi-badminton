@@ -2,7 +2,7 @@
 # 用法: bash tools/run.sh 开始时间HH:MM "页面署名" "备注结尾"   在仓库根目录运行，先写好 raw.txt
 set -e
 python3 -c 'import reportlab' 2>/dev/null || pip install -q --break-system-packages reportlab
-[ -d f/node_modules ] || npm i --silent --prefix f @expo-google-fonts/noto-sans-sc
+[ -d f/node_modules/@expo-google-fonts/noto-sans-jp ] || npm i --silent --prefix f @expo-google-fonts/noto-sans-sc @expo-google-fonts/noto-sans-jp
 python3 tools/collect.py "$1"
 git pull -q --rebase --autostash origin main
 # 查询在定时任务的时间段（9 12 15 18 21点的0～35分）结束 = 定时，其他 = 手动。改了定时任务的时间，这里也要改

@@ -70,3 +70,12 @@ li.row{grid-template-columns:54px 1fr auto}li.row .who{grid-column:3;grid-row:1}
 .test{display:inline-flex;align-items:center;gap:3px;padding:0 7px;border-radius:5px;border:1px dashed #98a4b0;color:var(--sub);font-weight:500}
 h1+.who{margin:0 0 14px;font-size:14px}.who+.tabs{display:flex;width:max-content}
 @media(max-width:640px){.who+.tabs{width:auto}}
+/* 语言按钮、日文版 */
+@font-face{font-family:TitleJa;src:url(title_ja.woff2?v=1) format('woff2');font-display:swap} /* Yusei Magic，SIL OFL；只含标题的字 */
+.lang{float:right;display:inline-flex;gap:2px;padding:3px;margin:6px 0 8px 14px;border-radius:8px;background:#dbe5ef;font-size:13px}
+.lang>*{padding:4px 11px;border-radius:6px;font-weight:600;text-decoration:none;color:var(--court);line-height:1.5}
+.lang b{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}.lang a:hover{background:#ccd9e6}
+.ja{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif}
+.ja h1{font-family:TitleJa,system-ui,sans-serif}.ja h1 .when{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+@media(max-width:640px){.lang{float:none;display:flex;width:max-content;margin:0 0 10px auto}.lang>*{padding:6px 13px}}
+@media print{.lang{display:none}}
