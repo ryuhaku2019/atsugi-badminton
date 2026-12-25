@@ -71,7 +71,7 @@ li.row{grid-template-columns:54px 1fr auto}li.row .who{grid-column:3;grid-row:1}
 h1+.who{margin:0 0 14px;font-size:14px}.who+.tabs{display:flex;width:max-content}
 @media(max-width:640px){.who+.tabs{width:auto}}
 /* 语言按钮、日文版 */
-@font-face{font-family:TitleJa;src:url(title_ja.woff2?v=2) format('woff2');font-display:swap} /* Yusei Magic，SIL OFL；只含标题的字 */
+@font-face{font-family:TitleJa;src:url(title_ja.woff2?v=3) format('woff2');font-display:swap} /* Zen Maru Gothic Black，SIL OFL；只含标题的字 */
 .lang{float:right;display:inline-flex;gap:2px;padding:3px;margin:6px 0 8px 14px;border-radius:8px;background:#dbe5ef;font-size:13px}
 .lang>*{padding:4px 11px;border-radius:6px;font-weight:600;text-decoration:none;color:var(--court);line-height:1.5}
 .lang b{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}.lang a:hover{background:#ccd9e6}
