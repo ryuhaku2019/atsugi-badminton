@@ -1,9 +1,16 @@
 // 只整理显示，不改数据。结果页：标题、连续空位提示、星期颜色；列表页：时间、格数、变化
 const TITLE = '厚木公民馆 羽毛球空位';
+const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期，例如 '20270104'：这天以前的记录仍显示「测试」
 (() => {
   const week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
+  // 来源标签：Claude 定时 / Claude 手动 / muse 手动，后面加「测试」。没有署名的是 muse 早期的记录
+  const who = (by, day) => {
+    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); w.append(el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu', c ? `Claude ${auto ? '定时' : '手动'}` : 'muse 手动'));
+    if (day < TESTING) { const t = el('span', 'test'); t.innerHTML = '<svg viewBox="0 0 12 14" width="10" height="12" aria-hidden="true"><path d="M4 1h4M4.8 1v4L1.4 11.4Q.8 13 2.4 13h7.2q1.6 0 1-1.6L7.2 5V1M2.9 9h6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>测试'; w.append(t); }
+    return w;
+  };
   const table = document.querySelector('table');
   if (week) document.body.classList.add('week');
   // 2个月 / 1周 切换
@@ -12,7 +19,7 @@ const TITLE = '厚木公民馆 羽毛球空位';
   document.querySelector('h1').after(tabs);
   if (table) {
     const h1 = document.querySelector('h1'), m = h1.textContent.match(/^(.*?)\s+(\d{4}-\d\d-\d\d)\s+(\S+)$/);
-    if (m) { h1.textContent = TITLE; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); const e = new Date(m[2] + 'T00:00'); e.setDate(e.getDate() + 6); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–') + (week ? `　期间 ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}` : ''))); h1.append(w); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
+    if (m) { h1.textContent = TITLE; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); const e = new Date(m[2] + 'T00:00'); e.setDate(e.getDate() + 6); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–') + (week ? `　期间 ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}` : ''))); h1.append(w); tabs.before(who((document.body.textContent.match(/by (Claude|muse)( 定时)?/) || [''])[0], m[2].replace(/-/g, ''))); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
     const nav = $('p').find(p => p.querySelector('a[href="./"]'));
     if (nav) { nav.className = 'nav'; [...nav.childNodes].forEach(n => n.nodeType === 3 && n.remove()); }
     const wrap = table.parentElement; if (wrap.tagName === 'DIV') { wrap.className = 'wrap'; wrap.tabIndex = 0; }
@@ -52,7 +59,7 @@ const TITLE = '厚木公民馆 羽毛球空位';
   $('li').forEach(li => {
     const a = li.querySelector('a'), k = a && a.getAttribute('href').match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*\.html$/); if (!k) return;
     const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, '');
-    const by = (raw.match(/by [^，]+/) || [''])[0], test = /测试中/.test(raw);
+    const by = (raw.match(/by [^，]+/) || [''])[0];
     let body = raw.replace(/，?by .*$/, ''); const q = (body.match(/^\d+格/) || [''])[0]; body = body.slice(q.length).replace(/^，/, '');
     const m = el('span', 'm');
     body.split('；').filter(Boolean).forEach(s => {
@@ -62,7 +69,7 @@ const TITLE = '厚木公民馆 羽毛球空位';
     const time = `${k[4]}:${k[5]}`;
     if (!first) first = { href: a.getAttribute('href'), q, m: m.cloneNode(true), d: `${k[1]}-${k[2]}-${k[3]}`, time };
     a.title = a.textContent; a.textContent = time;
-    li.textContent = ''; li.className = 'row'; li.append(a, el('span', 'q', q), m, el('span', 'by', by.replace(/^by /, '') + (test ? '（测试）' : '')));
+    li.textContent = ''; li.className = 'row'; li.append(a, el('span', 'q', q), m, who(by, k[1] + k[2] + k[3]));
   });
   $('summary').forEach(s => { const m = s.textContent.match(/^(\S+?（.）)\s*(.*)$/); if (m) { s.textContent = m[1]; s.append(el('small', '', m[2])); } });
   if (first && first.q) {
