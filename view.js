@@ -15,12 +15,6 @@ const TITLE = '厚木公民馆 羽毛球空位';
     if (m) { h1.textContent = TITLE; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); const e = new Date(m[2] + 'T00:00'); e.setDate(e.getDate() + 6); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–') + (week ? `　期间 ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}` : ''))); h1.append(w); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
     const nav = $('p').find(p => p.querySelector('a[href="./"]'));
     if (nav) { nav.className = 'nav'; [...nav.childNodes].forEach(n => n.nodeType === 3 && n.remove()); }
-    // muse 的查询截图：check/ 里有对应的 PDF 时才显示按钮
-    const st = decodeURIComponent(file).match(/_(\d{8}-\d{4})/);
-    if (nav && st && /by muse/.test(document.body.textContent)) {
-      const u = `${week ? '../' : ''}check/厚木公民馆预定13馆查询状况_${st[1]}.pdf`;
-      fetch(u, { method: 'HEAD' }).then(r => { if (r.ok) { const a = el('a', '', '查询截图'); a.href = u; nav.children[0].after(a); } }).catch(() => {});
-    }
     const wrap = table.parentElement; if (wrap.tagName === 'DIV') { wrap.className = 'wrap'; wrap.tabIndex = 0; }
     const rows = [...table.rows], days = [...rows[0].cells].map(c => c.textContent);
     [...rows[0].cells].forEach((c, i) => i && c.classList.add(/土$/.test(days[i]) ? 'sat' : 'sun'));
