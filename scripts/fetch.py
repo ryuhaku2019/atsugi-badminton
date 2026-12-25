@@ -9,7 +9,7 @@ TABLE = """()=>{const t=[...document.querySelectorAll('table')].find(t=>t.offset
 return [...t.rows].map(r=>[...r.cells].map(c=>c.innerText.trim().replace(/\\s+/g,' ')))}"""
 def run(p):
     b = p.chromium.launch(); g = b.new_page(locale='ja-JP', timezone_id='Asia/Tokyo', viewport={'width':1400,'height':1000}); g.set_default_timeout(30000)
-    r = g.goto('https://www.shisetsu.net/yoyaku/', wait_until='networkidle'); print('HTTP', r.status, g.title())
+    r = g.goto('https://www.shisetsu.net/yoyaku/', wait_until='domcontentloaded', timeout=60000); print('HTTP', r.status, g.title())
     g.get_by_placeholder('施設名・曜日などを入力').click()
     g.locator('select', has=g.locator('option', has_text='1ヵ月')).select_option(label='1ヵ月', force=True)
     g.locator('select', has=g.locator('option', has_text='バドミントン（公）')).select_option(label='バドミントン（公）', force=True)

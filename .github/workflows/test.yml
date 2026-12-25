@@ -11,6 +11,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: 连接诊断
+        run: |
+          mkdir -p test-result; { echo "== 诊断"; curl -s https://ipinfo.io/country; getent hosts www.shisetsu.net
+          for u in https://www.shisetsu.net/yoyaku/ https://www.city.atsugi.kanagawa.jp/; do curl -sS -o /dev/null -m 40 -w "$u HTTP=%{http_code} connect=%{time_connect} tls=%{time_appconnect} total=%{time_total}\n" $u 2>&1; done; } | tee test-result/diag.txt || true
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: |
