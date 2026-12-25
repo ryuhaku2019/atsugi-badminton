@@ -13,7 +13,7 @@ def render(entries):
         li = ''.join(f'<li><a href="{n}.html">{n}</a>' + (f'<br>({m})' if m else '') + '</li>' for n, m in g)
         out.append(f'<details{" open" if i == 0 else ""}><summary>{D:%Y-%m-%d}（{"月火水木金土日"[D.weekday()]}）　{len(g)}条　最新 {t[:2]}:{t[2:4]}</summary><ul>{li}</ul></details>')
     return ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆预定13馆</title>'
-            '<style>summary{cursor:pointer;font-size:18px;font-weight:bold;padding:8px 0}li{margin:6px 0}</style>'
+            '<link rel="stylesheet" href="style.css"><script defer src="view.js"></script>'
             '<h1>厚木公民馆预定13馆</h1>' + '\n'.join(out) + '\n')
 if __name__ == '__main__':
     t = open('index.html').read(); open('index.html', 'w').write(render(parse(t)))

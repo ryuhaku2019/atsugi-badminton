@@ -1,0 +1,65 @@
+// 只整理显示，不改数据。结果页：标题、连续空位提示、星期颜色；列表页：时间、格数、变化
+(() => {
+  const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
+  const table = document.querySelector('table');
+  if (table) {
+    const h1 = document.querySelector('h1'), m = h1.textContent.match(/^(.*?)\s+(\d{4}-\d\d-\d\d)\s+(\S+)$/);
+    if (m) { h1.textContent = m[1]; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); w.append(el('small', '', '查询时间 ' + m[3].replace('-', '–'))); h1.append(w); document.title = `${m[2]} ${m[3]} ${m[1]}`; }
+    const nav = $('p').find(p => p.querySelector('a[href="./"]'));
+    if (nav) { nav.className = 'nav'; [...nav.childNodes].forEach(n => n.nodeType === 3 && n.remove()); }
+    const wrap = table.parentElement; if (wrap.tagName === 'DIV') { wrap.className = 'wrap'; wrap.tabIndex = 0; }
+    const rows = [...table.rows], days = [...rows[0].cells].map(c => c.textContent);
+    [...rows[0].cells].forEach((c, i) => i && c.classList.add(/土$/.test(days[i]) ? 'sat' : 'sun'));
+    const at = {};
+    rows.slice(1).forEach(r => {
+      const h = parseInt(r.cells[0].textContent); let any = false;
+      [...r.cells].slice(1).forEach((c, i) => {
+        const names = c.innerHTML.split(/<br\s*\/?>/i).filter(s => s.trim()); c.textContent = '';
+        names.forEach(s => {
+          const t = el('i'); t.innerHTML = s; const x = t.textContent.trim(), v = x.replace(/\s*新$/, ''), o = el('span', 'c', x);
+          const isNew = /新$/.test(x) || /b8ebad/i.test(s); if (isNew) o.classList.add('g');
+          ((at[days[i + 1]] ??= {})[v] ??= {})[h] = { o, isNew }; c.append(o); any = true;
+        });
+      });
+      if (!any) r.className = 'none';
+    });
+    const long = [], fresh = [];
+    for (const d of days.slice(1)) for (const [v, hs] of Object.entries(at[d] || {})) for (let h = 9; h < 22; h++) {
+      if (!hs[h]) continue; let e = h; while (hs[e]) e++;
+      const s = `${d} ${v} ${h}:00–${e}:00`, all = Array.from({ length: e - h }, (_, k) => hs[h + k]);
+      if (e - h > 1) { long.push(s); all.forEach(a => a.o.className = 'c y'); }
+      if (all.some(a => a.isNew)) fresh.push(s); h = e;
+    }
+    const strip = (t, a, k) => { if (!a.length) return; const p = el('div', 'pick'); p.append(el('b', '', t)); a.forEach(s => p.append(el('span', k, s))); wrap.before(p); };
+    strip('新空位', fresh, 'g'); strip('连续2小时以上', long, 'y');
+    let p = wrap.nextElementSibling; if (p && p.tagName === 'P') p.classList.add('note');
+    const l = $('h3')[0]; if (l && l.nextElementSibling) l.nextElementSibling.classList.add('legend');
+    return;
+  }
+  document.body.classList.add('list');
+  // 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘1/10 9:00–11:00
+  const merge = t => { const o = []; t.split('、').forEach(x => { const m = x.match(/^(.+?) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.e === +m[2]) q.e = +m[3]; else o.push(m ? { v: m[1], b: +m[2], e: +m[3] } : { raw: x }); }); return o.map(q => q.raw ?? `${q.v} ${q.b}:00–${q.e}:00`).join('、'); };
+  let first;
+  $('li').forEach(li => {
+    const a = li.querySelector('a'), k = a && a.getAttribute('href').match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*\.html$/); if (!k) return;
+    const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, '');
+    const by = (raw.match(/by [^，]+/) || [''])[0], test = /测试中/.test(raw);
+    let body = raw.replace(/，?by .*$/, ''); const q = (body.match(/^\d+格/) || [''])[0]; body = body.slice(q.length).replace(/^，/, '');
+    const m = el('span', 'm');
+    body.split('；').filter(Boolean).forEach(s => {
+      const x = s.match(/^(比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/);
+      if (x) { m.append(el('span', /新增|多/.test(x[2]) ? 'up' : 'dn', (/新增|多/.test(x[2]) ? '新增 ' : '减少 ') + x[3] + ' 格'), ' ' + merge(x[4]) + ' '); } else m.append(s + ' ');
+    });
+    const time = `${k[4]}:${k[5]}`;
+    if (!first) first = { href: a.getAttribute('href'), q, m: m.cloneNode(true), d: `${k[1]}-${k[2]}-${k[3]}`, time };
+    a.title = a.textContent; a.textContent = time;
+    li.textContent = ''; li.className = 'row'; li.append(a, el('span', 'q', q), m, el('span', 'by', by.replace(/^by /, '') + (test ? '（测试）' : '')));
+  });
+  $('summary').forEach(s => { const m = s.textContent.match(/^(\S+?（.）)\s*(.*)$/); if (m) { s.textContent = m[1]; s.append(el('small', '', m[2])); } });
+  if (first && first.q) {
+    const c = el('a', 'last'); c.href = first.href; const n = el('span', 'n', parseInt(first.q)); n.append(el('small', '', '格空位'));
+    const t = el('span'); t.append(el('div', 't', `最新 ${first.d}（${wk(first.d)}）${first.time}`), el('div', 'd', first.m.textContent.trim()));
+    c.append(n, t, el('span', 'go', '看空位表')); document.querySelector('h1').after(c);
+  }
+})();
