@@ -15,6 +15,13 @@ function lay(at) {
   for (const h of hs) Object.keys(at).filter(v => h in at[v] && !row[h].some(k => k && k.v === v)).sort((a, b) => ix(a) - ix(b)).forEach(v => { let c = 0; while (row[h][c]) c++; row[h][c] = { v, n: at[v][h] }; });
   return hs.map(h => [h, row[h]]);
 }
+const md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`;
+// 备注里的新增/减少。那次查询时已经开始的场地是时间过了才消失的，不算减少（past = 这样的格数）
+const changes = (body, iso, min) => { let past = 0; const list = body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/)).filter(Boolean).map(x => { const up = /新增|多/.test(x[1]); let a = x[3].split('、'), n = +x[2]; if (!up) { const b = a.filter(z => { const q = z.match(/(\d+\/\d+) (\d+):00-/); return !(q && q[1] === md(iso) && q[2] * 60 <= min); }); past += a.length - b.length; n -= a.length - b.length; a = b; } return { up, n, t: a.join('、') }; }).filter(x => x.n > 0); return { list, past }; };
+// 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘 1/10 9:00–11:00；单独1小时只写开始时间
+const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); const p = h => String(h).padStart(2, 0) + ':00'; return o.map(q => q.raw ? [q.raw] : [q.v, now && q.d === md(TODAY) ? T('今天', '今日') : q.d, `${p(q.b)}-${p(q.e)}`]); };
+// 新增/减少：标签、场馆、日期、时间，各列对齐
+function segs(m, list, now) { const el = (t, c, x) => { const n = document.createElement(t); n.className = c; if (x != null) n.textContent = x; return n; }; m.classList.add('segs'); list.forEach(x => { const g = el('span', 'seg'); g.append(el('span', x.up ? 'up' : 'dn', T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`))); merge(x.t, now).forEach(z => z.forEach((s, c) => g.append(el('span', c ? 'c' + c : z.length > 1 ? 'c0' : 'c0 raw', s)))); m.append(g); }); }
 const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期，例如 '20270104'：这天以前的记录仍显示「测试中」
 // 重要日期（日本时间）。抽签：使用月3个月前的1日～月底申请，2个月前的1日抽签，当月月底前本予約；2个月前的2日9:00起先到先得
 function keyDates(now = Date.now()) {
@@ -91,16 +98,16 @@ function keyDates(now = Date.now()) {
       l.textContent = T('标记说明', '印の見方'); const g = l.nextElementSibling, pt = (g.textContent.match(/上一次查询：([\d: -]+)/) || [])[1]; g.textContent = '';
       [['y', T('连续2小时以上：同一个馆时间连着的空位，排在最前面。', '2時間以上の連続：同じ館で続けて空いている枠。先頭に並べています。')], ['g', T(`新空位：上一次没有，这一次变成有空。${pt ? `（上一次查询：${pt.trim()}）` : ''}`, `新しい空き：前回は空いておらず、今回空いた枠です。${pt ? `（前回の確認：${pt.trim()}）` : ''}`)], ['', T('没有标记：上一次就有的单独1小时空位。', '印なし：前回から空いている1時間だけの枠。')], ['', T('已被订走的空位：直接从表里消失，不另作标记。', '予約が入った枠：表から消えます（印は付きません）。')]].forEach(([c, x]) => { const q = el('span', 'k'); if (c) { const o = el('span', 'c ' + c, T('馆名', '館名')); if (c === 'g') o.append(el('sup', '', '新')); q.append(o); } else q.textContent = '—'; const r = el('span', 'lr'); r.append(q, el('span', '', x)); g.append(r); });
     }
-    if (JA && p && p.tagName === 'P') { const x = p.textContent.match(/^(\d+)格(?:，(.*?))?。/); if (x) p.textContent = `空き${x[1]}枠${x[2] ? '、' + noteJa(x[2]) : ''}。`; }
+    if (p && p.tagName === 'P' && m) {
+      const x = p.textContent.match(/^(\d+)格(?:，(.*?))?。(by .*?。)?/s), [hh, mm] = m[3].split('-').pop().split(':');
+      if (x) { const C = changes(x[2] || '', m[2], hh * 60 + +mm), rest = C.list.length ? '' : C.past ? T(`${C.past}格已过时间`, `${C.past}枠は時間経過`) : x[2] ? (JA ? noteJa(x[2]) : x[2]) : '';
+        p.textContent = T(`${x[1]}格${rest ? '，' + rest : ''}。${x[3] || ''}`, `空き${x[1]}枠${rest ? '、' + rest : ''}。`); if (C.list.length) { const s = el('div', 'chg'); segs(s, C.list, m[2] === TODAY); p.after(s); } }
+    }
     return;
   }
   // 列表页：最近的空位、之后的日子、更新记录
   document.body.classList.add('list');
-  const day = iso => iso === TODAY ? T('今天', '今日') : iso === TOMORROW ? T('明天', '明日') : iso === YESTERDAY ? T('昨天', '昨日') : '', md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`, YESTERDAY = new Date(+NOW - 864e5).toISOString().slice(0, 10);
-  // 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘 1/10 9:00–11:00；单独1小时只写开始时间
-  const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); const p = h => String(h).padStart(2, 0) + ':00'; return o.map(q => q.raw ? [q.raw] : [q.v, now && q.d === md(TODAY) ? day(TODAY) : q.d, `${p(q.b)}-${p(q.e)}`]); };
-  // 备注里的新增/减少。那次查询时已经开始的场地是时间过了才消失的，不算减少（past = 这样的格数）
-  const changes = (body, iso, min) => { let past = 0; const list = body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/)).filter(Boolean).map(x => { const up = /新增|多/.test(x[1]); let a = x[3].split('、'), n = +x[2]; if (!up) { const b = a.filter(z => { const q = z.match(/(\d+\/\d+) (\d+):00-/); return !(q && q[1] === md(iso) && q[2] * 60 <= min); }); past += a.length - b.length; n -= a.length - b.length; a = b; } return { up, n, t: a.join('、') }; }).filter(x => x.n > 0); return { list, past }; };
+  const day = iso => iso === TODAY ? T('今天', '今日') : iso === TOMORROW ? T('明天', '明日') : iso === YESTERDAY ? T('昨天', '昨日') : '', YESTERDAY = new Date(+NOW - 864e5).toISOString().slice(0, 10);
   const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
   let first;
   $('details').forEach(dt => {
@@ -111,7 +118,7 @@ function keyDates(now = Date.now()) {
       let body = raw.replace(/，?by .*$/, ''); const q = parseInt(body) || 0; body = body.replace(/^\d+格，?/, '');
       const m = el('span', 'm'); iso = `${k[1]}-${k[2]}-${k[3]}`;
       const C = changes(body, iso, +k[4] * 60 + +k[5]);
-      C.list.forEach(x => { const g = el('span', 'seg'); g.append(el('span', x.up ? 'up' : 'dn', T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`))); merge(x.t, iso === TODAY).forEach(z => z.forEach((s, c) => g.append(el('span', c ? 'c' + c : z.length > 1 ? 'c0' : 'c0 raw', s)))); m.classList.add('segs'); m.append(g); });
+      if (C.list.length) segs(m, C.list, iso === TODAY);
       if (!C.list.length && C.past) m.textContent = T(`${C.past}格已过时间`, `${C.past}枠は時間経過`);
       else if (!C.list.length) m.append(body.split('；').filter(Boolean).map(s => JA ? s.split('，').map(wordJa).join('、') : s).join(' '));
       const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T('首次查询', '初回の確認') + (q ? T(`，${q}格`, `、${q}枠`) : ''); cnt++; lastT ||= time;

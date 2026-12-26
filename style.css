@@ -74,7 +74,7 @@ th small{display:block;font-size:10px;line-height:1.2}td:first-child{font-size:1
 .c{display:block;width:max-content;line-height:15px;margin:0;border-bottom:1px solid transparent}
 .c.y{background:var(--goldbg);box-shadow:inset 2px 0 var(--gold);font-weight:700;padding:0 3px 0 5px;margin-left:-3px}.c.g:not(.y){border-color:#6f9a5a}.c sup{font-size:8px;vertical-align:3px;margin-left:0}.lr .c{font-size:13px}
 .week .wrap{width:fit-content;max-width:100%}.week table{width:auto}.week td:not(:first-child),.week th:not(:first-child){min-width:130px}
-.note{margin:14px 0 0}h3{font:700 16px/1.4 var(--serif);margin:26px 0 8px}
+.note{margin:12px 0 0;font-size:14px}.chg{margin:6px 0 0;font-size:13px;color:var(--sub);overflow-x:auto}h3{font:700 16px/1.4 var(--serif);margin:26px 0 8px}
 .legend{margin:0;font-size:13px;color:var(--sub)}.lr{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;padding:4px 0;line-height:1.6}.lr .c{margin:0;color:var(--ink)}
 /* 空位表页面的底色：Muse 手动=浅蓝，Claude 手动=浅橙，Claude 定时=深一点的橙 */
 .by-mu{--bg:#e4eeff;--line:#b7caea}.by-cm{--bg:#fbe9e2;--line:#e2c2b3}.by-ca{--bg:#efc2ae;--line:#d69d85}
