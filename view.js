@@ -124,7 +124,8 @@ function keyDates(now = Date.now()) {
     if (p && p.tagName === 'P' && m) {
       const x = p.textContent.match(/^(\d+)格(?:，(.*?))?。(by .*?。)?/s), [hh, mm] = m[3].split('-').pop().split(':');
       if (x) { const C = changes(x[2] || '', m[2], hh * 60 + +mm), rest = C.list.length || C.past.length ? '' : x[2] ? (JA ? noteJa(x[2]) : x[2]) : '';
-        p.textContent = T(`${x[1]}格${rest ? '，' + rest : ''}。${x[3] || ''}`, `空き${x[1]}枠${rest ? '、' + rest : ''}。`); if (C.list.length || C.past.length) { const s = el('div', 'chg'); segs(s, C.list, m[2] === TODAY, C.past); p.after(s); } }
+// 第一行：多少格；下面：变动的内容。来源已经写在上面，这里不写（原文里还有，网页靠它判断来源）
+        p.textContent = T(`${x[1]}格`, `空き${x[1]}枠`); const s = el('div', 'chg'); if (C.list.length || C.past.length) segs(s, C.list, m[2] === TODAY, C.past); else s.textContent = rest; if (s.textContent) p.after(s); }
     }
     return;
   }
