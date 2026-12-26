@@ -48,7 +48,7 @@ for T in (3, 12, 24, 72):
 J = dict(at=f'{at:%Y-%m-%d %H:%M}', days=len(D), total=len(op), hour=[sum(1 for s in op if s[1] == h) for h in range(9, 22)], hall={v: sum(1 for s in op if s[2] == v) for v in V}, type=typ, long=run,
          since=f'{S[0][0]:%Y-%m-%d}', runs=len(S), ndays=len({s[0].date() for s in S}), slot={str(h): [new[i], len(cover[i])] for i, h in enumerate(SLOT)}, hallNew={v: hall[v] for v in V}, newTotal=len(seen), keep=keep)
 os.makedirs('stats', exist_ok=True)
-open('stats/index.html', 'w').write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="../style.css?v=45"><script defer src="../view.js?v=45"></script><script defer src="../stats.js?v=45"></script>'
+open('stats/index.html', 'w').write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="../style.css?v=46"><script defer src="../view.js?v=46"></script><script defer src="../stats.js?v=46"></script>'
     '<body data-page="stats"><h1>厚木公民馆 羽毛球空位</h1><main id="stats"></main><script type="application/json" id="data">'+json.dumps(J, ensure_ascii=False)+'</script>\n')
 print('分析页:', J['runs'], '次', J['ndays'], '天，新增', J['newTotal'], '格')
 if __name__ == '__main__' and os.environ.get('SHOW'): print(json.dumps(J, ensure_ascii=False, indent=0))
