@@ -11,12 +11,21 @@ def read(t):
     if v not in HALLS: raise ValueError(f'没有这个馆：{v}')
     if not 9 <= s < e <= 22: raise ValueError('时间要在9:00～22:00')
     return {'d': str(d), 's': s, 'e': e, 'v': v, 'p': int(m[7] or 0), 'q': int(m[8] or 0), 'n': (m[9] or '').strip()[:60]}
-if __name__ == '__main__':
+def key(x): return f"{x['d']} {x['s']}-{x['e']} {x['v']}"
+def load(clean=False):
+    """每场只留最新的一条。没有自己填人数的，用 auto.json（調整さん）的，并记上 a=1"""
     L, new = [], {}; rev = lambda f: int((re.search(r'~(\d+)\.txt$', f) or [0, 1])[1])
+    auto = json.load(open('booked/auto.json', encoding='utf-8')) if os.path.exists('booked/auto.json') else {}
     for f in sorted(glob.glob('booked/*.txt'), key=rev):
-        try:
-            x = {'f': os.path.basename(f), **read(open(f, encoding='utf-8').read())}; k = (x['d'], x['s'], x['e'], x['v'])
-            if k in new: os.remove('booked/' + new[k]['f']); L.remove(new[k])
-            new[k] = x; L.append(x)
-        except Exception as x: print(f'跳过 {f}：{x}')
-    L.sort(key=lambda x: (x['d'], x['s'], x['v'])); json.dump(L, open('booked/list.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); print(f'{len(L)}条')
+        try: x = {'f': os.path.basename(f), **read(open(f, encoding='utf-8').read())}
+        except Exception as e: print(f'跳过 {f}：{e}'); continue
+        k = key(x)
+        if k in new:
+            if clean: os.remove('booked/' + new[k]['f'])
+            L.remove(new[k])
+        if not x['p'] and not x['q'] and k in auto: x.update(p=auto[k]['p'], q=auto[k]['q'], a=1)
+        new[k] = x; L.append(x)
+    return sorted(L, key=lambda x: (x['d'], x['s'], x['v']))
+def save():
+    L = load(True); json.dump(L, open('booked/list.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); print(f'已预约 {len(L)}条')
+if __name__ == '__main__': save()
