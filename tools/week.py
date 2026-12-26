@@ -34,8 +34,8 @@ for i, (n, m) in enumerate(main):
         if p: json.dump(dict(time=f"{p['day']} {p['span'][-5:]}", open=sorted(f'{d} {h:02d} {v}' for d, h, v in win(p['op']))), open(W+'/state.json', 'w'))
         o = subprocess.run([sys.executable, R+'/tools/report.py'], cwd=W, capture_output=True, text=True)
         if o.returncode: sys.exit(f'1周版 {n} 失败: '+o.stderr[-400:])
-        t = open(f'{W}/{n}.html').read().replace('href="style.css?v=50"', 'href="../style.css?v=50"').replace('src="view.js?v=50"', 'src="../view.js?v=50"')
+        t = open(f'{W}/{n}.html').read().replace('href="style.css?v=51"', 'href="../style.css?v=51"').replace('src="view.js?v=51"', 'src="../view.js?v=51"')
         open(f'week/{n}.html', 'w').write(t); [shutil.copy(f'{W}/{n}{x}', f'week/results/{n}{x}') for x in ('.pdf', '_ja.pdf')]; note = json.load(open(W+'/note.json'))
     tail = re.search(r'，by .*$', m or ''); old[n] = f'备注:{note}' + (tail[0] if tail else ''); made += 1
-open('week/index.html', 'w').write(render(list(old.items())).replace('href="style.css?v=50"', 'href="../style.css?v=50"').replace('src="view.js?v=50"', 'src="../view.js?v=50"'))
+open('week/index.html', 'w').write(render(list(old.items())).replace('href="style.css?v=51"', 'href="../style.css?v=51"').replace('src="view.js?v=51"', 'src="../view.js?v=51"'))
 print(f'1周版: 新生成 {made} 份，共 {len(old)} 条')
