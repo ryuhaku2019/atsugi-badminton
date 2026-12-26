@@ -75,6 +75,8 @@ function keyDates(now = Date.now()) {
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); [...r.cells].slice(1).forEach((c, i) => c.innerHTML.split(/<br\s*\/?>/i).filter(s => s.trim()).forEach(s => { const t = el('i'); t.innerHTML = s; const x = t.textContent.trim(); ((at[days[i + 1]] ??= {})[x.replace(/\s*新$/, '')] ??= {})[h] = /新$/.test(x) || /b8ebad/i.test(s); })); });
     const L = Object.fromEntries(Object.entries(at).map(([d, o]) => [d, Object.fromEntries(lay(o))]));
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); let any = false; [...r.cells].slice(1).forEach((c, i) => { c.textContent = ''; ((L[days[i + 1]] || {})[h] || []).filter(Boolean).forEach(k => { any = true; const o = el('span', 'c' + (k.run ? ' y' : '') + (k.n ? ' g' : ''), k.v); if (k.n) o.append(el('sup', '', '新')); c.append(o); }); }); if (!any) r.className = 'none'; });
+    // 表头和时间写短一点，手机上一屏能看完9点到22点
+    rows.forEach((r, k) => { if (k) r.cells[0].textContent = `${parseInt(r.cells[0].textContent)}:00`; else [...r.cells].forEach((c, i) => { if (i) { c.textContent = days[i].slice(0, -1); c.append(el('small', '', days[i].slice(-1))); } else c.textContent = T('时间', '時間'); }); });
     const long = [], fresh = [];
     for (const d of days.slice(1)) for (const [v, hs] of Object.entries(at[d] || {})) for (let h = 9; h < 22; h++) {
       if (!(h in hs)) continue; let e = h, n = false; while (e in hs) { if (hs[e]) n = true; e++; }
