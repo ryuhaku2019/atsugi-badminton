@@ -106,13 +106,16 @@ function keyDates(now = Date.now()) {
       const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, ''), by = (raw.match(/by [^，]+/) || [''])[0];
       let body = raw.replace(/，?by .*$/, ''); const q = parseInt(body) || 0; body = body.replace(/^\d+格，?/, '');
       const m = el('span', 'm'); iso = `${k[1]}-${k[2]}-${k[3]}`;
-      body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) m.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`)), `　${merge(x[3], iso === TODAY)}　`); else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
+      body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) m.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`)), `${merge(x[3], iso === TODAY)}　`); else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
       const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T(`首次查询，${q}格`, `初回の確認、${q}枠`); cnt++; lastT ||= time;
       if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
       a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
     });
     const s = dt.querySelector('summary'); s.textContent = ''; s.append(el('b', '', day(iso) || md(iso)), el('span', 'm', T(`${cnt}次　最后 ${lastT}`, `${cnt}回　最終 ${lastT}`)));
-    if (iso === TODAY) dt.className = 'now'; logs.append(dt);
+    // 今天：最新2条直接显示，其余收进「今天」；其他日子整个收起
+    dt.open = false; const li = [...dt.querySelectorAll('li')];
+    if (iso === TODAY) { const ul = el('ul'); ul.append(...li.slice(0, 2)); logs.append(ul); const n = li.length - 2; if (n < 1) return; s.lastChild.textContent = T(`其余${n}次　最早 ${li.at(-1).querySelector('a').textContent}`, `ほか${n}回　最初 ${li.at(-1).querySelector('a').textContent}`); }
+    logs.append(dt);
   });
   if (!first) { about.before(logs); return; }
   // 总格数＝按钮，打开最新的空位表
