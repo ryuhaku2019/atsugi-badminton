@@ -48,7 +48,7 @@ function keyDates(now = Date.now()) {
   return { end: f(D(1, 0)), apply: mon(3), confirm: mon(2), draw: f(D(n, 1)), open: { date: f(D(n, 2)), use: mon(n + 2) } };
 }
 (() => {
-  const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', sub = stats || guide, week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
+  const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', log = page === 'log', sub = stats || guide || log, week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   const table = document.querySelector('table');
@@ -62,7 +62,7 @@ function keyDates(now = Date.now()) {
   document.documentElement.lang = T('zh-CN', 'ja'); if (JA) document.body.classList.add('ja');
   const link = u => JA ? u + (u.includes('?') ? '&' : '?') + 'lang=ja' : u;
   // 语言按钮
-  const lg = el('a', 'lang', T('日本語', '中文')); lg.href = T('?lang=ja', '?lang=zh'); lg.lang = T('ja', 'zh-CN'); lg.hreflang = lg.lang;
+  const lg = el('a', 'lang', T('日本語', '中文')); const lq = new URLSearchParams(location.search); lq.set('lang', T('ja', 'zh')); lg.href = '?' + lq; lg.lang = T('ja', 'zh-CN'); lg.hreflang = lg.lang;
   document.querySelector('h1').before(lg);
   if (!table) { setTitle(document.querySelector('h1')); document.title = TITLE; }
   // 页尾说明：每一页都一样，在最下面
@@ -76,7 +76,7 @@ function keyDates(now = Date.now()) {
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
   tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('攻略', '攻略'), guide, (week || sub ? '../' : '') + 'guide/');
-  if (sub) { document.querySelector('h1').after(tabs); return; }
+  if (sub && !log) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
   // 备注翻译：与上次相同 / 比上次新增N格：… / 这一周没有开馆的土日祝
   const noteJa = t => t.split(/[；，]/).map(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/); return x ? `前回より${x[2]}枠${/新增|多/.test(x[1]) ? '増' : '減'}：${x[3].replace(/回来了|没了/g, '')}` : wordJa(s); }).join('、');
@@ -128,15 +128,12 @@ function keyDates(now = Date.now()) {
     }
     return;
   }
-  // 列表页：最近的空位、之后的日子、更新记录
-  document.body.classList.add('list');
   const day = iso => iso === TODAY ? T('今天', '今日') : iso === TOMORROW ? T('明天', '明日') : iso === YESTERDAY ? T('昨天', '昨日') : '', YESTERDAY = new Date(+NOW - 864e5).toISOString().slice(0, 10);
   const p2 = n => String(n).padStart(2, 0);
   const sum = (a, b) => { const m = el('span', 'm sum'); m.append(el('span', '', a), el('span', '', b)); return m; };
-  const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
-  let first;
-  $('details').forEach(dt => {
-    let iso = '', cnt = 0, lastT = '';
+  // 读一天的记录，整理成一行一行。base = 记录所在的文件夹
+  const readDay = (dt, base = '') => {
+    let iso = '', cnt = 0, lastT = '', first;
     [...dt.querySelectorAll('li')].forEach(li => {
       const a = li.querySelector('a'), k = a && a.getAttribute('href').match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*\.html$/); if (!k) return;
       const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, ''), by = (raw.match(/by [^，]+/) || [''])[0];
@@ -146,15 +143,34 @@ function keyDates(now = Date.now()) {
       if (C.list.length || C.past.length) segs(m, C.list, iso === TODAY, C.past);
       else if (!C.list.length) m.append(body.split('；').filter(Boolean).map(s => JA ? s.split('，').map(wordJa).join('、') : s).join(' '));
       const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T('首次查询', '初回の確認') + (q ? T(`，${q}格`, `、${q}枠`) : ''); cnt++; lastT ||= time;
-      if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
-      a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
+      first ||= { href: a.getAttribute('href'), q, iso, time, body };
+      a.title = a.textContent; a.textContent = time; a.href = link(base + a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
     });
-    const s = dt.querySelector('summary'); s.textContent = ''; s.append(el('b', day(iso) ? '' : 'md', day(iso) || md(iso)), sum(T(`总计${p2(cnt)}次`, `計${p2(cnt)}回`), T(`最后 ${lastT}`, `最終 ${lastT}`)));
-    // 今天：最新2条直接显示，其余收进「今天」；其他日子整个收起
-    dt.open = false; const li = [...dt.querySelectorAll('li')];
-    if (iso === TODAY) { const ul = el('ul'); ul.append(...li.slice(0, 2)); logs.append(ul); const n = li.length - 2; if (n < 1) { dt.remove(); return; } s.lastChild.replaceWith(sum(T(`其余${p2(n)}次`, `ほか${p2(n)}回`), T(`最早 ${li.at(-1).querySelector('a').textContent}`, `最初 ${li.at(-1).querySelector('a').textContent}`))); }
-    logs.append(dt);
+    const li = [...dt.querySelectorAll('li')]; return { dt, li, iso, cnt, lastT, first, firstT: li.length ? li.at(-1).querySelector('a').textContent : '', s: dt.querySelector('summary') };
+  };
+  // 全部更新记录（log/）：从列表页读出所有记录，以天为单位折叠
+  if (log) {
+    tabs.remove(); const wq = new URLSearchParams(location.search).has('week'), base = wq ? '../week/' : '../', main = document.querySelector('main'), bar = el('div', 'sb'), h = el('p', 'when', T('全部更新记录', '全更新履歴')), info = el('span', 'who'), nav = el('p', 'nav'), ex = el('button', '', T('全部展开', 'すべて開く')), bk = el('a', '', T('返回', '戻る'));
+    if (wq) h.append(el('small', '', T('1周', '1週間'))); ex.type = 'button'; bk.href = link(base); nav.append(ex, bk); bar.append(h, info, nav); document.querySelector('h1').after(bar); if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中')));
+    fetch(base, { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()).then(x => {
+      const D = [...new DOMParser().parseFromString(x, 'text/html').querySelectorAll('details')].map(dt => readDay(dt, base)).filter(d => d.iso), box = el('section', 'logs all');
+      D.forEach((d, i) => { d.dt.open = !i; d.s.textContent = ''; d.s.append(el('b', '', `${md(d.iso)}（${wk(d.iso)}）`), sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), `${d.firstT}–${d.lastT}`)); if (day(d.iso)) d.s.children[0].append(el('small', '', day(d.iso))); box.append(d.dt); });
+      info.textContent = T(`共${D.length}天，${D.reduce((s, d) => s + d.cnt, 0)}次`, `${D.length}日間、${D.reduce((s, d) => s + d.cnt, 0)}回`); main.append(box);
+      const set = () => { const all = D.every(d => d.dt.open); ex.textContent = all ? T('全部收起', 'すべて閉じる') : T('全部展开', 'すべて開く'); return all; }; ex.onclick = () => { const o = !set(); D.forEach(d => { d.dt.open = o; }); set(); }; D.forEach(d => d.dt.addEventListener('toggle', set)); set();
+    }).catch(() => main.append(el('p', 'nil', T('没有读出来，请刷新一次', '読み込めませんでした。再読み込みしてください'))));
+    return;
+  }
+  // 列表页：最近的空位、之后的日子、更新记录
+  document.body.classList.add('list');
+  const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
+  const D = $('details').map(dt => readDay(dt)).filter(d => d.iso), first = D[0] && D[0].first, tail = d => T(`最早 ${d.firstT}`, `最初 ${d.firstT}`), total = d => sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), T(`最后 ${d.lastT}`, `最終 ${d.lastT}`));
+  // 今天：最新2条直接显示，其余收进「今天」；昨天收成一行；全部记录在「更早」那一页（log/）
+  D.forEach((d, i) => {
+    d.dt.remove(); d.dt.open = false; if (i && d.iso < YESTERDAY) return;
+    let m = total(d); if (d.iso === TODAY) { const ul = el('ul'); ul.append(...d.li.slice(0, 2)); logs.append(ul); const n = d.li.length - 2; if (n < 1) return; m = sum(T(`其余${p2(n)}次`, `ほか${p2(n)}回`), tail(d)); }
+    d.s.textContent = ''; d.s.append(el('b', day(d.iso) ? '' : 'md', day(d.iso) || md(d.iso)), m); logs.append(d.dt);
   });
+  if (D.length) { const o = el('a', 'older'); o.href = link(up + 'log/' + (week ? '?week=1' : '')); o.append(el('b', '', T('更早', '以前')), sum(T(`全部${p2(D.length)}天`, `全${p2(D.length)}日`), T(`最早 ${md(D.at(-1).iso)}`, `最初 ${md(D.at(-1).iso)}`))); logs.append(o); }
   if (!first) { about.before(logs); return; }
   // 总格数＝按钮，打开最新的空位表
   // 按钮中间的简报。第一行：新增连续时段 > 新增几格 > 减少几格 > 与上次相同；第二行：在哪里，或现在有几处连续时段
