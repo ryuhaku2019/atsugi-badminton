@@ -14,6 +14,8 @@ if '查询' not in s:
     try: s = base64.b64decode(s, validate=False).decode('utf-8')
     except Exception: pass
 s = unicodedata.normalize('NFKC', s).replace('緑ケ丘', '緑ヶ丘').replace('绿ヶ丘', '緑ヶ丘')
+# 祝日写成「2/11木・祝」「2/11(木祝)」「2/11祝・木」也认，都当成「2/11祝」
+H = r'[月火水木金土日]'; s = re.sub(rf'(\d/\d{{1,2}})[ (]*(?:{H}[)]?[ ・･/,(]*祝|祝[ ・･/,(]*{H}(?!\w))[)]*', r'\1祝', s)
 L = [re.sub(r'\s*[-~〜–—−]\s*(?=\d{1,2}:)', '-', l).strip() for l in s.splitlines()]
 q = [m for l in L if (m := re.fullmatch(r'查询[:\s]*(\d{4}-\d\d-\d\d)\s+(\d\d?:\d\d)-(\d\d?:\d\d)', l))]
 if len(q) != 1: err.append('要有一行「查询 YYYY-MM-DD 开始HH:MM-结束HH:MM」'); stop()
