@@ -98,7 +98,9 @@ function keyDates(now = Date.now()) {
   document.body.classList.add('list');
   const day = iso => iso === TODAY ? T('今天', '今日') : iso === TOMORROW ? T('明天', '明日') : iso === YESTERDAY ? T('昨天', '昨日') : '', md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`, YESTERDAY = new Date(+NOW - 864e5).toISOString().slice(0, 10);
   // 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘 1/10 9:00–11:00；单独1小时只写开始时间
-  const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); const p = h => String(h).padStart(2, 0) + ':00'; return o.map(q => q.raw ? [q.raw] : [q.v, now && q.d === md(TODAY) ? day(TODAY) : now && q.d === md(TOMORROW) ? day(TOMORROW) : q.d, `${p(q.b)}-${p(q.e)}`]); };
+  const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); const p = h => String(h).padStart(2, 0) + ':00'; return o.map(q => q.raw ? [q.raw] : [q.v, now && q.d === md(TODAY) ? day(TODAY) : q.d, `${p(q.b)}-${p(q.e)}`]); };
+  // 备注里的新增/减少。那次查询时已经开始的场地是时间过了才消失的，不算减少（past = 这样的格数）
+  const changes = (body, iso, min) => { let past = 0; const list = body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/)).filter(Boolean).map(x => { const up = /新增|多/.test(x[1]); let a = x[3].split('、'), n = +x[2]; if (!up) { const b = a.filter(z => { const q = z.match(/(\d+\/\d+) (\d+):00-/); return !(q && q[1] === md(iso) && q[2] * 60 <= min); }); past += a.length - b.length; n -= a.length - b.length; a = b; } return { up, n, t: a.join('、') }; }).filter(x => x.n > 0); return { list, past }; };
   const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
   let first;
   $('details').forEach(dt => {
@@ -108,7 +110,10 @@ function keyDates(now = Date.now()) {
       const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, ''), by = (raw.match(/by [^，]+/) || [''])[0];
       let body = raw.replace(/，?by .*$/, ''); const q = parseInt(body) || 0; body = body.replace(/^\d+格，?/, '');
       const m = el('span', 'm'); iso = `${k[1]}-${k[2]}-${k[3]}`;
-      body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) { const g = el('span', 'seg'); g.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`))); merge(x[3], iso === TODAY).forEach(z => z.forEach((s, c) => g.append(el('span', c ? 'c' + c : z.length > 1 ? 'c0' : 'c0 raw', s)))); m.classList.add('segs'); m.append(g); } else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
+      const C = changes(body, iso, +k[4] * 60 + +k[5]);
+      C.list.forEach(x => { const g = el('span', 'seg'); g.append(el('span', x.up ? 'up' : 'dn', T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`))); merge(x.t, iso === TODAY).forEach(z => z.forEach((s, c) => g.append(el('span', c ? 'c' + c : z.length > 1 ? 'c0' : 'c0 raw', s)))); m.classList.add('segs'); m.append(g); });
+      if (!C.list.length && C.past) m.textContent = T(`${C.past}格已过时间`, `${C.past}枠は時間経過`);
+      else if (!C.list.length) m.append(body.split('；').filter(Boolean).map(s => JA ? s.split('，').map(wordJa).join('、') : s).join(' '));
       const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T('首次查询', '初回の確認') + (q ? T(`，${q}格`, `、${q}枠`) : ''); cnt++; lastT ||= time;
       if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
       a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
@@ -122,13 +127,13 @@ function keyDates(now = Date.now()) {
   if (!first) { about.before(logs); return; }
   // 总格数＝按钮，打开最新的空位表
   // 按钮中间的简报。第一行：新增连续时段 > 新增几格 > 减少几格 > 与上次相同；第二行：在哪里，或现在有几处连续时段
-  const brief = el('span', 'news'), chg = first.body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格/)).filter(Boolean).map(x => ({ up: /新增|多/.test(x[1]), n: +x[2] })), inc = chg.find(x => x.up), dec = chg.find(x => !x.up);
+  const brief = el('span', 'news'), CH = changes(first.body, first.iso, first.time.split(':').reduce((h, m) => h * 60 + +m, 0)), chg = CH.list, inc = chg.find(x => x.up), dec = chg.find(x => !x.up);
   const cell = x => T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`);
   const say = D => {
     const R = []; (D || []).forEach(d => Object.entries(d.at).forEach(([v, o]) => { for (let h = 9; h < 22; h++) { if (!(h in o)) continue; let e = h, n = false; while (e in o) { if (o[e]) n = true; e++; } R.push({ d, v, h, e, n, long: e - h > 1 }); h = e; } }));
     const L = R.filter(r => r.long), nl = inc ? L.filter(r => r.n) : [], ns = inc ? R.filter(r => r.n) : [];
-    const at = (r, k) => `${r.v} ${r.d.iso === TODAY || r.d.iso === TOMORROW ? day(r.d.iso) : md(r.d.iso)} ${r.long ? `${r.h}–${r.e}` : r.h}${T('点', '時')}${k > 1 ? T(' 等', ' 他') : ''}`;
-    const b = nl.length ? T(`新增连续${nl[0].e - nl[0].h}小时`, `新しい連続${nl[0].e - nl[0].h}時間`) : inc ? cell(inc) + (dec ? ' ' + cell(dec) : '') : dec ? cell(dec) : /与上次相同/.test(first.body) ? T('与上次相同', '前回と同じ') : T('最新结果', '最新の結果');
+    const at = (r, k) => `${r.v} ${r.d.iso === TODAY ? day(TODAY) : md(r.d.iso)} ${r.long ? `${r.h}–${r.e}` : r.h}${T('点', '時')}${k > 1 ? T(' 等', ' 他') : ''}`;
+    const b = nl.length ? T(`新增连续${nl[0].e - nl[0].h}小时`, `新しい連続${nl[0].e - nl[0].h}時間`) : inc ? cell(inc) + (dec ? ' ' + cell(dec) : '') : dec ? cell(dec) : CH.past || /与上次相同/.test(first.body) ? CH.past ? T('没有新变化', '変化なし') : T('与上次相同', '前回と同じ') : T('最新结果', '最新の結果');
     brief.textContent = ''; brief.append(el('b', nl.length || inc ? 'new' : '', b));
     if (D) brief.append(el('small', '', nl.length ? at(nl[0], nl.length) : ns.length ? at(ns[0], ns.length) : L.length ? T(`连续时段 ${L.length}处`, `連続枠 ${L.length}件`) : T('没有连续时段', '連続枠なし')));
   };
