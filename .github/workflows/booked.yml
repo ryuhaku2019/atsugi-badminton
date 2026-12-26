@@ -16,7 +16,7 @@ jobs:
       - run: |
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main
-            python3 tools/booked.py; git add booked/list.json
+            python3 tools/booked.py; git add -A booked
             git diff --cached --quiet && { echo 没有变化; exit 0; }
             git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "已预约的场地：更新列表"
             git push -q origin HEAD:main && exit 0
