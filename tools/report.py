@@ -16,7 +16,8 @@ for v in V:
   for r in J['venues'][v]:
     c=cells(r); assert len(c)==len(days),(v,len(c),len(days)); assert len({t for t,_ in c})==1
     for i,(t,s) in enumerate(c):
-      if s=='○' and days[i]<=END: G.setdefault((int(t[:2]),i),[]).append(v)
+      # 今天查询结束时已经开始的，官方系统还列着也不算空位（原来有的会算成过时，写「过」）
+      if s=='○' and days[i]<=END and not (days[i]==T0 and f'{t[:2]}:00'<=span[-5:]): G.setdefault((int(t[:2]),i),[]).append(v)
 C=set()
 for (h,i),vs in G.items():
   for v in vs:
@@ -39,9 +40,9 @@ ptj=f"前回の確認：{P['time']}" if prev is not None else '初回のため�
 dr=f"{T0.month}/{T0.day}–{END.month}/{END.day}"
 LANGS=dict(
  zh=dict(title='厚木公民馆 羽毛球空位',small='厚木公民馆',big='羽毛球空位',tfont='title',font='noto-sans-sc',per=f'　1周（{dr}）' if J.get('end') else '',time='时间段',legend='标记说明',nm='馆名',ov='过',items=[
-  '连续2小时以上：同一个馆时间连着的空位，排在最前面。',f'新空位：上一次没有，这一次变成有空。（{pt}）','过时空位：今天已经过了时间、从系统里消失的空位。','没有标记：上一次就有的单独1小时空位。被订走的会直接从表里消失。']),
+  '连续2小时以上：同一个馆时间连着的空位，排在最前面。',f'新空位：上一次没有，这一次变成有空。（{pt}）','过时空位：今天已经到了开始时间的空位。','没有标记：上一次就有的单独1小时空位。被订走的会直接从表里消失。']),
  ja=dict(title='厚木 バドミントン空き情報',small='厚木の公民館',big='バドミントン空き情報',tfont='title_ja',font='noto-sans-jp',per=f'　1週間（{dr}）' if J.get('end') else '',time='時間帯',legend='印の見方',nm='館名',ov='過',items=[
-  '2時間以上の連続：同じ館で続けて空いている枠。先頭に並べています。',f'新しい空き：前回は空いておらず、今回空いた枠です。（{ptj}）','時間経過：今日、開始時刻を過ぎてシステムから消えた枠。','印なし：前回から空いている1時間だけの枠。予約が入った枠は表から消えます。']))
+  '2時間以上の連続：同じ館で続けて空いている枠。先頭に並べています。',f'新しい空き：前回は空いておらず、今回空いた枠です。（{ptj}）','時間経過：今日、すでに開始時刻を過ぎた枠。','印なし：前回から空いている1時間だけの枠。予約が入った枠は表から消えます。']))
 W,H=1190.551,841.89; out=J.get('out') or f"厚木公民馆预定13馆_{T0:%Y%m%d}-{span[-5:].replace(':','')}.pdf"
 for lang,L in LANGS.items():
   TT=L['title']; NF,TF='N'+lang,'T'+lang; HERE=os.path.dirname(os.path.abspath(__file__))
@@ -119,5 +120,5 @@ if not K: note+='，这一周没有开馆的土日祝'
 b=out[:-4]
 th=''.join(f'<th>{lab(i)}</th>' for i in K); tr=''.join(f'<tr><td>{h}:00-{h+1}:00</td>'+''.join(f'<td>{cell(h,i)}</td>' for i in K)+'</tr>' for h in range(9,22))
 box=lambda c:f'<span style="display:inline-block;width:26px;height:13px;border:1px solid #999;background:{c};vertical-align:-2px"></span> '
-open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="style.css?v=72"><script defer src="view.js?v=72"></script><h1>{LANGS['zh']['title']} {T0} {span}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
+open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="style.css?v=73"><script defer src="view.js?v=73"></script><h1>{LANGS['zh']['title']} {T0} {span}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
 json.dump(note,open('note.json','w'),ensure_ascii=False); print('NOTE:',note)

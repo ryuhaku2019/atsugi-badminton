@@ -1,4 +1,4 @@
-"""今天已经过了时间的空位：实际从网站消失了，而且开始时间已到的。表格里写「过」、变灰，不算被订走。还列着的，即使开始时间已到，也不算过时"""
+"""今天已经过了时间的空位：以前有、开始时间已到的。表格里写「过」、变灰，不算被订走。已经开始的在 report.py 里就不算空位了，官方系统还列着也一样"""
 import re, glob, os, datetime as dt
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(f):
