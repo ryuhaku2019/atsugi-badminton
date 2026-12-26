@@ -154,7 +154,7 @@ function keyDates(now = Date.now()) {
     if (wq) h.append(el('small', '', T('1周', '1週間'))); ex.type = 'button'; bk.href = link(base); nav.append(ex, bk); bar.append(h, info, nav); document.querySelector('h1').after(bar); if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中')));
     fetch(base, { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()).then(x => {
       const D = [...new DOMParser().parseFromString(x, 'text/html').querySelectorAll('details')].map(dt => readDay(dt, base)).filter(d => d.iso && d.iso < YESTERDAY), box = el('section', 'logs all');
-      D.forEach((d, i) => { d.dt.open = !i; d.s.textContent = ''; d.s.append(el('b', '', `${md(d.iso)}（${wk(d.iso)}）`), sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), `${d.firstT}–${d.lastT}`)); box.append(d.dt); });
+      D.forEach(d => { d.dt.open = false; d.s.textContent = ''; d.s.append(el('b', '', `${md(d.iso)}（${wk(d.iso)}）`), sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), `${d.firstT}–${d.lastT}`)); box.append(d.dt); });
       if (!D.length) { ex.remove(); main.append(el('p', 'nil', T('还没有更早的记录。今天和昨天的在主页面', 'まだありません。今日と昨日の履歴はトップページにあります'))); return; }
       info.textContent = T(`共${D.length}天，${D.reduce((s, d) => s + d.cnt, 0)}次`, `${D.length}日間、${D.reduce((s, d) => s + d.cnt, 0)}回`); main.append(box);
       const set = () => { const all = D.every(d => d.dt.open); ex.textContent = all ? T('全部收起', 'すべて閉じる') : T('全部展开', 'すべて開く'); return all; }; ex.onclick = () => { const o = !set(); D.forEach(d => { d.dt.open = o; }); set(); }; D.forEach(d => d.dt.addEventListener('toggle', set)); set();
