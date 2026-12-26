@@ -148,13 +148,14 @@ function keyDates(now = Date.now()) {
     });
     const li = [...dt.querySelectorAll('li')]; return { dt, li, iso, cnt, lastT, first, firstT: li.length ? li.at(-1).querySelector('a').textContent : '', s: dt.querySelector('summary') };
   };
-  // 全部更新记录（log/）：从列表页读出所有记录，以天为单位折叠
+  // 更早的更新记录（log/）：从列表页读出前天以前的记录，以天为单位折叠。今天和昨天在主页面
   if (log) {
-    tabs.remove(); const wq = new URLSearchParams(location.search).has('week'), base = wq ? '../week/' : '../', main = document.querySelector('main'), bar = el('div', 'sb'), h = el('p', 'when', T('全部更新记录', '全更新履歴')), info = el('span', 'who'), nav = el('p', 'nav'), ex = el('button', '', T('全部展开', 'すべて開く')), bk = el('a', '', T('返回', '戻る'));
+    tabs.remove(); const wq = new URLSearchParams(location.search).has('week'), base = wq ? '../week/' : '../', main = document.querySelector('main'), bar = el('div', 'sb'), h = el('p', 'when', T('更早的更新记录', '以前の更新履歴')), info = el('span', 'who'), nav = el('p', 'nav'), ex = el('button', '', T('全部展开', 'すべて開く')), bk = el('a', '', T('返回', '戻る'));
     if (wq) h.append(el('small', '', T('1周', '1週間'))); ex.type = 'button'; bk.href = link(base); nav.append(ex, bk); bar.append(h, info, nav); document.querySelector('h1').after(bar); if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中')));
     fetch(base, { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()).then(x => {
-      const D = [...new DOMParser().parseFromString(x, 'text/html').querySelectorAll('details')].map(dt => readDay(dt, base)).filter(d => d.iso), box = el('section', 'logs all');
-      D.forEach((d, i) => { d.dt.open = !i; d.s.textContent = ''; d.s.append(el('b', '', `${md(d.iso)}（${wk(d.iso)}）`), sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), `${d.firstT}–${d.lastT}`)); if (day(d.iso)) d.s.children[0].append(el('small', '', day(d.iso))); box.append(d.dt); });
+      const D = [...new DOMParser().parseFromString(x, 'text/html').querySelectorAll('details')].map(dt => readDay(dt, base)).filter(d => d.iso && d.iso < YESTERDAY), box = el('section', 'logs all');
+      D.forEach((d, i) => { d.dt.open = !i; d.s.textContent = ''; d.s.append(el('b', '', `${md(d.iso)}（${wk(d.iso)}）`), sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), `${d.firstT}–${d.lastT}`)); box.append(d.dt); });
+      if (!D.length) { ex.remove(); main.append(el('p', 'nil', T('还没有更早的记录。今天和昨天的在主页面', 'まだありません。今日と昨日の履歴はトップページにあります'))); return; }
       info.textContent = T(`共${D.length}天，${D.reduce((s, d) => s + d.cnt, 0)}次`, `${D.length}日間、${D.reduce((s, d) => s + d.cnt, 0)}回`); main.append(box);
       const set = () => { const all = D.every(d => d.dt.open); ex.textContent = all ? T('全部收起', 'すべて閉じる') : T('全部展开', 'すべて開く'); return all; }; ex.onclick = () => { const o = !set(); D.forEach(d => { d.dt.open = o; }); set(); }; D.forEach(d => d.dt.addEventListener('toggle', set)); set();
     }).catch(() => main.append(el('p', 'nil', T('没有读出来，请刷新一次', '読み込めませんでした。再読み込みしてください'))));
@@ -164,13 +165,14 @@ function keyDates(now = Date.now()) {
   document.body.classList.add('list');
   const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
   const D = $('details').map(dt => readDay(dt)).filter(d => d.iso), first = D[0] && D[0].first, tail = d => T(`最早 ${d.firstT}`, `最初 ${d.firstT}`), total = d => sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), T(`最后 ${d.lastT}`, `最終 ${d.lastT}`));
-  // 今天：最新2条直接显示，其余收进「今天」；昨天收成一行；全部记录在「更早」那一页（log/）
-  D.forEach((d, i) => {
-    d.dt.remove(); d.dt.open = false; if (i && d.iso < YESTERDAY) return;
+  // 今天：最新2条直接显示，其余收进「今天」；昨天收成一行；前天以前的在「更早」那一页（log/），没有就不显示
+  D.forEach(d => {
+    d.dt.remove(); d.dt.open = false; if (d.iso < YESTERDAY) return;
     let m = total(d); if (d.iso === TODAY) { const ul = el('ul'); ul.append(...d.li.slice(0, 2)); logs.append(ul); const n = d.li.length - 2; if (n < 1) return; m = sum(T(`其余${p2(n)}次`, `ほか${p2(n)}回`), tail(d)); }
     d.s.textContent = ''; d.s.append(el('b', day(d.iso) ? '' : 'md', day(d.iso) || md(d.iso)), m); logs.append(d.dt);
   });
-  if (D.length) { const o = el('a', 'older'); o.href = link(up + 'log/' + (week ? '?week=1' : '')); o.append(el('b', '', T('更早', '以前')), sum(T(`全部${p2(D.length)}天`, `全${p2(D.length)}日`), T(`最早 ${md(D.at(-1).iso)}`, `最初 ${md(D.at(-1).iso)}`))); logs.append(o); }
+  const O = D.filter(d => d.iso < YESTERDAY);
+  if (O.length) { const o = el('a', 'older'); o.href = link(up + 'log/' + (week ? '?week=1' : '')); o.append(el('b', '', T('更早', '以前')), sum(T(`总计${p2(O.length)}天`, `計${p2(O.length)}日`), T(`最早 ${md(O.at(-1).iso)}`, `最初 ${md(O.at(-1).iso)}`))); logs.append(o); }
   if (!first) { about.before(logs); return; }
   // 总格数＝按钮，打开最新的空位表
   // 按钮中间的简报。第一行：新增连续时段 > 新增几格 > 减少几格 > 与上次相同；第二行：在哪里，或现在有几处连续时段
