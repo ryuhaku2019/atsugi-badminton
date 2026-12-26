@@ -1,12 +1,17 @@
 /* 厚木公民馆预定13馆：列表页和每次结果共用。文件内容不靠它，去掉也能看 */
 :root{--ink:#16202b;--sub:#5d6976;--line:#dde4eb;--bg:#f4f6f9;--card:#fff;--court:#174a7c;--court2:#123a63;--y:#ffd94d;--g:#b8ebad;--sat:#1f5fbf;--sun:#c8372d;color-scheme:light}
-@font-face{font-family:Title;src:url(title.woff2?v=1) format('woff2');font-display:swap} /* 站酷快乐体，SIL OFL；只含标题的字 */
+/* 标题：思源宋体（Noto Serif SC / JP），SIL OFL；只含标题的字。大字 700，小字 500 */
+@font-face{font-family:Title;font-weight:700;src:url(title.woff2?v=2) format('woff2');font-display:swap}
+@font-face{font-family:Title;font-weight:500;src:url(title_s.woff2?v=1) format('woff2');font-display:swap}
+@font-face{font-family:TitleJa;font-weight:700;src:url(title_ja.woff2?v=4) format('woff2');font-display:swap}
+@font-face{font-family:TitleJa;font-weight:500;src:url(title_ja_s.woff2?v=1) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1500px;padding:20px 24px 56px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
 a{color:var(--court);text-underline-offset:3px}
 a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #7ba7d1;outline-offset:2px}
-h1{font:400 38px/1.25 Title,system-ui,sans-serif;font-synthesis:none;margin:0 0 16px}
-h1 .when{display:block;margin-top:6px;font-synthesis:weight;font:700 24px/1.35 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif}
+h1{font:700 40px/1.25 Title,serif;margin:0 0 18px}
+.ttl{display:block;border-left:5px solid var(--court);padding:1px 0 3px 15px;letter-spacing:.07em}.ttl small{display:block;font-size:16px;line-height:1.45;font-weight:500;letter-spacing:.12em;color:var(--sub)}
+h1 .when{display:block;margin-top:12px;font:700 24px/1.35 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei",sans-serif}
 h1 .when small{font-size:17px;font-weight:500;color:var(--sub);margin-left:10px;letter-spacing:0}
 h3{font-size:15px;margin:26px 0 6px}
 /* 结果页 */
@@ -36,7 +41,7 @@ td .c.y{background:var(--y);font-weight:700}td .c.g{background:var(--g);font-wei
 .last{display:grid;grid-template-columns:auto 1fr auto;gap:4px 22px;align-items:center;background:var(--court);color:#fff;border-radius:12px;padding:20px 24px;margin:0 0 22px;text-decoration:none}
 .last:hover{background:var(--court2)}
 .last .n{font-size:46px;line-height:1;font-weight:700}.last .n small{font-size:17px;font-weight:500;margin-left:3px}
-.last .t{font-weight:600}.last .d{color:#cfdeed;font-size:14px}.last .go{font-weight:600;white-space:nowrap}
+.last .n{white-space:nowrap}.last .t{font-weight:600}.last .d{color:#cfdeed;font-size:14px}.last .go{font-weight:600;white-space:nowrap}
 details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 12px}
 summary{cursor:pointer;padding:13px 18px;font-size:16px;font-weight:700}
 summary small{font-weight:400;color:var(--sub);font-size:14px;margin-left:10px}
@@ -45,10 +50,10 @@ li{padding:11px 18px;border-bottom:1px solid var(--line);margin:0}li:last-child{
 li.row{display:grid;grid-template-columns:62px 58px 1fr auto;gap:2px 14px;align-items:baseline;position:relative}
 li.row:hover{background:#f2f6fa}
 li.row a{font-size:17px;font-weight:700;text-decoration:none}li.row a::after{content:"";position:absolute;inset:0}
-li.row .q{font-weight:600}li.row .m{color:var(--sub);font-size:14px}
+li.row .q{font-weight:600;white-space:nowrap}li.row .m{color:var(--sub);font-size:14px}
 li.row .m .up{background:var(--g);color:var(--ink);border-radius:4px;padding:1px 7px;font-weight:700}
 li.row .m .dn{background:#e6eaee;color:var(--ink);border-radius:4px;padding:1px 7px;font-weight:700}
-@media(max-width:640px){body{padding:14px 12px 40px}h1{font-size:31px}h1 .when{font-size:21px}h1 .when small{display:block;margin:0}
+@media(max-width:640px){body{padding:14px 12px 40px}h1{font-size:36px}.ttl small{font-size:15px}h1 .when{font-size:21px}h1 .when small{display:block;margin:0}
 .nav a{padding:10px 20px}.last{grid-template-columns:auto 1fr;padding:16px 18px}.last .go{grid-column:1/-1}.last .n{font-size:40px}
 li.row{grid-template-columns:54px 1fr auto}li.row .who{grid-column:3;grid-row:1}li.row .m{grid-column:1/-1;grid-row:2}th,td{padding:7px 6px}}
 @media print{body{background:#fff;padding:0;max-width:none}.nav{display:none}.wrap{border:0;overflow:visible!important}table{font-size:9px}th,td{padding:2px}}
@@ -71,17 +76,14 @@ li.row{grid-template-columns:54px 1fr auto}li.row .who{grid-column:3;grid-row:1}
 h1+.who{margin:0 0 14px;font-size:14px}.who+.tabs{display:flex;width:max-content}
 @media(max-width:640px){.who+.tabs{width:auto}}
 /* 语言按钮、日文版 */
-@font-face{font-family:TitleJa;src:url(title_ja.woff2?v=3) format('woff2');font-display:swap} /* Zen Maru Gothic Black，SIL OFL；只含标题的字 */
 .lang{float:right;display:inline-flex;gap:2px;padding:3px;margin:6px 0 8px 14px;border-radius:8px;background:#dbe5ef;font-size:13px}
 .lang>*{padding:4px 11px;border-radius:6px;font-weight:600;text-decoration:none;color:var(--court);line-height:1.5}
 .lang b{background:var(--card);color:var(--ink);box-shadow:0 1px 2px #0002}.lang a:hover{background:#ccd9e6}
 .ja{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif}
-.ja h1{font-family:TitleJa,system-ui,sans-serif}.ja h1 .when{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
+.ja h1{font-family:TitleJa,serif;font-size:36px}.ja .ttl{letter-spacing:.01em}.ja h1 .when{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif}
 @media(max-width:640px){.lang{float:none;display:flex;width:max-content;margin:0 0 10px auto}.lang>*{padding:6px 13px}}
 @media print{.lang{display:none}}
-/* 日文标题只在空格处换行 */
-.ja h1{word-break:keep-all;overflow-wrap:anywhere}.ja h1 .when{word-break:normal}
-@media(max-width:640px){.ja h1{font-size:min(31px,7.1vw)}}
+@media(max-width:640px){.ja h1{font-size:min(30px,7.2vw)}}
 /* 分析页 */
 body[data-page]{max-width:860px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 20px 18px;margin:0 0 14px}

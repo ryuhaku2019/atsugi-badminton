@@ -3,6 +3,7 @@
 const LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); let v = q; try { v ||= localStorage.getItem('lang'); if (q === 'ja' || q === 'zh') localStorage.setItem('lang', q); } catch {} return v === 'ja' ? 'ja' : 'zh'; })();
 const JA = LANG === 'ja', T = (zh, ja) => JA ? ja : zh;
 const TITLE = T('厚木公民馆 羽毛球空位', '厚木 バドミントン空き情報');
+const setTitle = h => { const s = document.createElement('span'), k = document.createElement('small'); s.className = 'ttl'; k.textContent = T('厚木公民馆', '厚木の公民館'); s.append(k, T('羽毛球空位', 'バドミントン空き情報')); h.textContent = ''; h.append(s); };
 const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期，例如 '20270104'：这天以前的记录仍显示「测试中」
 // 重要日期（日本时间）。抽签：使用月3个月前的1日～月底申请，2个月前的1日抽签，当月月底前本予約；2个月前的2日9:00起先到先得
 function keyDates(now = Date.now()) {
@@ -28,7 +29,7 @@ function keyDates(now = Date.now()) {
   const lg = el('nav', 'lang'); lg.setAttribute('aria-label', '语言 / 言語');
   [['zh', '中文', 'zh-CN'], ['ja', '日本語', 'ja']].forEach(([k, x, h]) => { const on = k === LANG, a = el(on ? 'b' : 'a', '', x); a.lang = h; if (on) a.setAttribute('aria-current', 'true'); else a.href = '?lang=' + k; lg.append(a); });
   document.querySelector('h1').before(lg);
-  if (!table) { document.querySelector('h1').textContent = TITLE; document.title = TITLE; }
+  if (!table) { setTitle(document.querySelector('h1')); document.title = TITLE; }
   // 说明框
   const INFO_JA = t => `<p><b>自動更新</b>毎日 ${t.map(x => `<span>${x}</span>`).join(' ')} ごろ、1日${t.length}回（日本時間。更新の約15分前に確認）</p><p><b>手動更新</b>不定期</p><p><b>ご注意</b>AIによる自動作成のため、誤りがある場合があります。参考としてご覧ください。正しい情報は<a href="https://www.shisetsu.net/yoyaku/">厚木市公共施設予約システム</a>でご確認ください</p>`;
   const infoJa = () => { const i = document.querySelector('.info'); if (JA && i) i.innerHTML = INFO_JA([...i.querySelectorAll('span')].map(x => x.textContent)); };
@@ -55,7 +56,7 @@ function keyDates(now = Date.now()) {
   const wordJa = s => ({ '与上次相同': '前回と同じ', '这一周没有开馆的土日祝': 'この1週間に開館日の土日祝はありません' })[s] || s;
   if (table) {
     const h1 = document.querySelector('h1'), m = h1.textContent.match(/^(.*?)\s+(\d{4}-\d\d-\d\d)\s+(\S+)$/);
-    if (m) { h1.textContent = TITLE; const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); const e = new Date(m[2] + 'T00:00'); e.setDate(e.getDate() + 6); w.append(el('small', '', T('查询时间 ', '確認時刻 ') + m[3].replace('-', '–') + (week ? `　${T('期间', '期間')} ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}` : ''))); h1.append(w); tabs.before(who((document.body.textContent.match(/by (Claude|muse)( 定时)?/i) || [''])[0], m[2].replace(/-/g, ''))); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
+    if (m) { setTitle(h1); const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); const e = new Date(m[2] + 'T00:00'); e.setDate(e.getDate() + 6); w.append(el('small', '', T('查询时间 ', '確認時刻 ') + m[3].replace('-', '–') + (week ? `　${T('期间', '期間')} ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}` : ''))); h1.append(w); tabs.before(who((document.body.textContent.match(/by (Claude|muse)( 定时)?/i) || [''])[0], m[2].replace(/-/g, ''))); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
     const nav = $('p').find(p => p.querySelector('a[href="./"]'));
     if (nav) { nav.className = 'nav'; [...nav.childNodes].forEach(n => n.nodeType === 3 && n.remove()); }
     if (JA && nav) { const [d, b] = nav.children; d.href = d.getAttribute('href').replace(/\.pdf$/, '_ja.pdf'); b.textContent = '一覧へ戻る'; b.href = link('./'); }
@@ -98,6 +99,15 @@ function keyDates(now = Date.now()) {
   // 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘1/10 9:00–11:00
   const merge = t => { const o = []; t.split('、').forEach(x => { const m = x.match(/^(.+?) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.e === +m[2]) q.e = +m[3]; else o.push(m ? { v: m[1], b: +m[2], e: +m[3] } : { raw: x }); }); return o.map(q => q.raw ?? `${q.v} ${q.b}:00–${q.e}:00`).join('、'); };
   let first;
+  // 最新一次的摘要：只写第一处，今天的场地写「今天」
+  const today = (d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`)(new Date(Date.now() + 9 * 36e5));
+  const brief = body => {
+    const o = body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/)).filter(Boolean).map(x => ({ up: /新增|多/.test(x[1]), n: x[2], l: merge(x[3].replace(/回来了|没了/g, '')).split('、') })).sort((a, b) => b.up - a.up);
+    if (!o.length) return JA ? body.split(/[；，]/).map(wordJa).join('、') : body;
+    const cnt = x => T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`), p = o[0].l[0].match(/^(\D+)(\d+\/\d+) (\d+:00)–(\d+):00$/);
+    const w = p ? `${p[1]} ${p[2] === today ? T('今天', '今日') : p[2]} ${p[3]}${+p[4] - parseInt(p[3]) > 1 ? `–${p[4]}:00` : ''}` : o[0].l[0];
+    return `${cnt(o[0])}　${w}${o[0].l.length > 1 ? T(' 等', ' など') : ''}${o[1] ? '　' + cnt(o[1]) : ''}`;
+  };
   $('li').forEach(li => {
     const a = li.querySelector('a'), k = a && a.getAttribute('href').match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*\.html$/); if (!k) return;
     const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, '');
@@ -109,14 +119,14 @@ function keyDates(now = Date.now()) {
       if (x) { m.append(el('span', /新增|多/.test(x[2]) ? 'up' : 'dn', T((/新增|多/.test(x[2]) ? '新增 ' : '减少 ') + x[3] + ' 格', x[3] + '枠' + (/新增|多/.test(x[2]) ? ' 増' : ' 減'))), ' ' + merge(JA ? x[4].replace(/回来了|没了/g, '') : x[4]) + ' '); } else m.append((JA ? s.split('，').map(wordJa).join('、') : s) + ' ');
     });
     const time = `${k[4]}:${k[5]}`;
-    if (!first) first = { href: a.getAttribute('href'), q, m: m.cloneNode(true), d: `${k[1]}-${k[2]}-${k[3]}`, time };
+    if (!first) first = { href: a.getAttribute('href'), q, m: brief(body), d: `${k[1]}-${k[2]}-${k[3]}`, time };
     a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href'));
     li.textContent = ''; li.className = 'row'; li.append(a, el('span', 'q', JA ? q.replace('格', '枠') : q), m, who(by, k[1] + k[2] + k[3]));
   });
   $('summary').forEach(s => { const m = s.textContent.match(/^(\S+?（.）)\s*(.*)$/); if (m) { s.textContent = m[1]; s.append(el('small', '', JA ? m[2].replace('条', '件') : m[2])); } });
   if (first && first.q) {
     const c = el('a', 'last'); c.href = link(first.href); const n = el('span', 'n', parseInt(first.q)); n.append(el('small', '', T('格空位', '枠の空き')));
-    const t = el('span'); t.append(el('div', 't', `最新 ${first.d}（${wk(first.d)}）${first.time}`), el('div', 'd', first.m.textContent.trim()));
+    const t = el('span'); t.append(el('div', 't', `最新 ${+first.d.slice(5, 7)}/${+first.d.slice(8)}（${wk(first.d)}）${first.time}`), el('div', 'd', first.m));
     c.append(n, t, el('span', 'go', T('看空位表', '空き状況を見る'))); tabs.after(c);
   }
 })();
