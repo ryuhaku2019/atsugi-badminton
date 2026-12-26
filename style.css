@@ -94,5 +94,5 @@ body[data-page]{max-width:820px}
 @media(max-width:640px){body{padding:22px 20px 32px}h1{font-size:36px}.ja h1{font-size:min(28px,7vw)}.ttl small{font-size:15px}
 .tabs{gap:28px}.sm h1{font-size:28px}.sm.ja h1{font-size:min(25px,6.6vw)}body.sm{padding-top:16px}.g3{grid-template-columns:repeat(3,minmax(0,66px))}.week td:not(:first-child),.week th:not(:first-child){min-width:104px}.bar{grid-template-columns:98px 1fr 50px;gap:0 10px}.day{grid-template-columns:1fr}
 li.row .m{min-width:0}}
-@media(max-width:400px){.go{gap:8px;padding-left:11px;padding-right:9px}.go .num{font-size:28px}.go .news{padding-left:8px}.go .see{padding:6px 8px}.go .see::after{margin-left:3px}}
+@media(max-width:400px){.logs .src{width:6.5em;grid-template-columns:12px 1fr auto}.segs{column-gap:6px}li.row{grid-template-columns:42px 1fr auto;column-gap:5px}.logs .it{margin-right:0;padding-right:6px}.logs .it:only-child{padding-right:0}.go{gap:8px;padding-left:11px;padding-right:9px}.go .num{font-size:28px}.go .news{padding-left:8px}.go .see{padding:6px 8px}.go .see::after{margin-left:3px}}
 @media print{body{background:#fff!important;padding:0;max-width:none}.nav,.lang{display:none}.wrap{border:0;overflow:visible!important}table{font-size:9px}th,td{padding:2px}}
