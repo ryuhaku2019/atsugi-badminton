@@ -4,7 +4,7 @@ const LANG = (() => { const q = new URLSearchParams(location.search).get('lang')
 const JA = LANG === 'ja', T = (zh, ja) => JA ? ja : zh;
 // 自动换成最新：手机会把旧页面存约10分钟。打开时和切回来时，到网站上看一眼有没有新的，有就自动刷新一次
 (() => {
-  const sig = d => [...d.querySelectorAll('script[src]')].map(s => s.getAttribute('src')).join() + '|' + ((d.querySelector('li a') || {}).getAttribute?.('href') || '') + '|' + (d.getElementById('data')?.textContent.length || ''), mine = sig(document), url = location.href.split('#')[0]; let last = 0;
+  const sig = d => [...d.querySelectorAll('script[src]')].map(s => s.getAttribute('src')).join() + '|' + ((d.querySelector('li a') || {}).getAttribute?.('href') || '') + '|' + (d.getElementById('data')?.textContent || ''), mine = sig(document), url = location.href.split('#')[0]; let last = 0;
   const look = async () => {
     if (Date.now() - last < 3e4 || !/^http/.test(url)) return; last = Date.now();
     try {
