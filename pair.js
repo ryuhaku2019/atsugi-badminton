@@ -20,8 +20,8 @@ function next(S, rnd = Math.random) {
 if (typeof module !== 'undefined') module.exports = { stat, next };
 if (typeof document !== 'undefined') (() => {
   const JA = document.documentElement.lang === 'ja', T = (zh, ja) => JA ? ja : zh, el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; }, btn = (c, x, f) => { const b = el('button', c, x); b.type = 'button'; b.onclick = f; return b; };
-  // 记录只存在这部手机里，第二天自动清掉。?n=8 = 从「已预约」带过来的人数
-  const DAY = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), q = new URLSearchParams(location.search), q0 = +q.get('n'), main = document.querySelector('main'), KEY = 'pair', fresh = () => ({ n: q0 >= 4 && q0 <= 30 ? q0 : 8, off: [], c: 1, log: [], base: {}, on: false, at: 0, day: DAY }); let S = fresh(), sel = 0, pick = null; // pick = 自己排：已经点的号码
+  // 记录只存在这部手机里，第二天自动清掉。人数先用今天「已预约」的
+  let today = 8; const DAY = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10), main = document.querySelector('main'), KEY = 'pair', fresh = () => ({ n: today, off: [], c: 1, log: [], base: {}, on: false, at: 0, day: DAY }); let S = fresh(), sel = 0, pick = null; // pick = 自己排：已经点的号码
   try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.day === DAY && x.on && x.log.length) S = x; } catch {}
   // 手动调节：点两个号码对调（只能改最新的一场）
   const tap = x => { if (S.at !== S.log.length - 1) return; if (!sel || sel === x) { sel = sel ? 0 : x; draw(); return; } S.log[S.at] = S.log[S.at].map(g => g.map(y => y === sel ? x : y === x ? sel : y)); sel = 0; save(); };
@@ -29,7 +29,7 @@ if (typeof document !== 'undefined') (() => {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} draw(); }, act = () => S.n - S.off.length;
   const court = (g, i) => { const c = el('div', 'court'), side = p => { const s = el('div', 'half'); p.forEach(x => s.append(num(x))); return s; }; if (S.c > 1) c.append(el('span', 'cn', T(`${i + 1}号场地`, `コート${i + 1}`))); c.append(side(g.slice(0, 2)), el('i', '', 'VS'), side(g.slice(2))); return c; };
   function draw() {
-    main.textContent = ''; const bar = el('div', 'sb'), nav = el('p', 'nav'), bk = el('a', '', T('返回', '戻る')); bk.href = JA ? '../?lang=ja' : '../'; nav.append(bk); bar.append(el('p', 'when', T('双打分组', 'ダブルス組み合わせ')), el('span', 'who', S.on ? T(`${act()}人・${S.c}面场地`, `${act()}人・${S.c}面`) : T('自动分组，也能手动换', '自動で組み合わせ・手動でも変更可')), nav); main.append(bar);
+    main.textContent = ''; const bar = el('div', 'sb');  bar.append(el('p', 'when', T('双打分组', 'ダブルス組み合わせ')), el('span', 'who', S.on ? T(`${act()}人・${S.c}面场地`, `${act()}人・${S.c}面`) : T('自动分组，也能手动换', '自動で組み合わせ・手動でも変更可'))); main.append(bar);
     if (!S.on) {
       const st = el('div', 'st'), row = (t, x) => { const r = el('div', 'rw'); r.append(el('b', '', t), x); st.append(r); }, sp = el('div', 'sp'), cc = el('div', 'cs');
       const ni = el('input'); ni.type = 'number'; ni.inputMode = 'numeric'; ni.min = 4; ni.max = 30; ni.value = S.n; ni.setAttribute('aria-label', T('几个人', '人数')); ni.onchange = () => { S.n = Math.min(30, Math.max(4, Math.round(+ni.value) || 8)); draw(); }; ni.onfocus = () => ni.select();
@@ -50,4 +50,5 @@ if (typeof document !== 'undefined') (() => {
     main.append(btn('rst', T('重新开始', '最初から'), () => { if (confirm(T('清掉现在的记录，重新开始？', '記録を消して最初からやり直しますか？'))) { sel = 0; S = { ...fresh(), n: act(), c: S.c }; save(); } }));
   }
   draw();
+  if (!S.on) fetch('../booked/list.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(L => { const b = L.find(b => b.d === DAY && b.p >= 4 && b.p <= 30); if (b && !S.on && S.n === 8) { today = S.n = b.p; draw(); } }).catch(() => {});
 })();
