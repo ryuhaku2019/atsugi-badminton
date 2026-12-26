@@ -29,7 +29,7 @@ function keyDates(now = Date.now()) {
   const table = document.querySelector('table');
   // 来源标签：Claude 定时 / Claude 手动 / Muse 手动，后面加「测试」。没有署名的是 muse 早期的记录
   const who = (by, day) => {
-    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); if (table) document.body.classList.add(c ? (auto ? 'by-ca' : 'by-cm') : 'by-mu'); w.append(el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu', c ? `Claude ${auto ? T('定时', '定時') : T('手动', '手動')}` : T('Muse 手动', 'Muse 手動')));
+    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); if (table) document.body.classList.add(c ? (auto ? 'by-ca' : 'by-cm') : 'by-mu'); const s = el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu'); s.append(el('span', '', c ? 'Claude' : 'Muse'), ' ', el('span', '', c && auto ? T('定时', '定時') : T('手动', '手動'))); w.append(s);
     if (day < TESTING && table) w.append(el('span', 'test', T('测试中', 'テスト中')));
     return w;
   };
@@ -90,7 +90,7 @@ function keyDates(now = Date.now()) {
   document.body.classList.add('list');
   const day = iso => iso === TODAY ? T('今天', '今日') : iso === TOMORROW ? T('明天', '明日') : iso === YESTERDAY ? T('昨天', '昨日') : '', md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`, YESTERDAY = new Date(+NOW - 864e5).toISOString().slice(0, 10);
   // 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘 1/10 9:00–11:00；单独1小时只写开始时间
-  const merge = t => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); return o.map(q => q.raw ?? `${q.v} ${q.d === md(TODAY) ? day(TODAY) : q.d === md(TOMORROW) ? day(TOMORROW) : q.d} ${q.b}:00${q.e - q.b > 1 ? `–${q.e}:00` : ''}`).join('、'); };
+  const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); return o.map(q => q.raw ?? `${q.v} ${now && q.d === md(TODAY) ? day(TODAY) : now && q.d === md(TOMORROW) ? day(TOMORROW) : q.d} ${q.b}:00${q.e - q.b > 1 ? `–${q.e}:00` : ''}`).join('、'); };
   const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
   let first;
   $('details').forEach(dt => {
@@ -99,9 +99,9 @@ function keyDates(now = Date.now()) {
       const a = li.querySelector('a'), k = a && a.getAttribute('href').match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*\.html$/); if (!k) return;
       const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, ''), by = (raw.match(/by [^，]+/) || [''])[0];
       let body = raw.replace(/，?by .*$/, ''); const q = parseInt(body) || 0; body = body.replace(/^\d+格，?/, '');
-      const m = el('span', 'm');
-      body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) m.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`)), `　${merge(x[3])}　`); else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
-      const time = `${k[4]}:${k[5]}`; iso = `${k[1]}-${k[2]}-${k[3]}`; cnt++; lastT ||= time;
+      const m = el('span', 'm'); iso = `${k[1]}-${k[2]}-${k[3]}`;
+      body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) m.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`)), `　${merge(x[3], iso === TODAY)}　`); else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
+      const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T(`首次查询，${q}格`, `初回の確認、${q}枠`); cnt++; lastT ||= time;
       if (!first) first = { href: a.getAttribute('href'), q, iso, time };
       a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
     });
@@ -109,9 +109,10 @@ function keyDates(now = Date.now()) {
     if (iso === TODAY) dt.className = 'now'; logs.append(dt);
   });
   if (!first) { about.before(logs); return; }
-  const meta = el('p', 'meta'); meta.append(el('b', 'num', first.q), el('em', '', T('格空位', '枠の空き'))); if (TESTING > first.iso.replace(/-/g, '')) meta.append(el('span', 'test', T('测试中', 'テスト中')));
-  meta.append(el('span', 'at', `${day(first.iso) || md(first.iso)} ${first.time} 更新`));
-  const cols = el('div', 'cols'), days = el('div', 'days'), side = el('div', 'side'), all = el('a', 'all', T('看完整空位表', '空き状況の一覧を見る')); all.href = link(first.href); side.append(all, logs); cols.append(days, side); tabs.after(meta, cols);
+  // 总格数＝按钮，打开最新的空位表
+  const go = el('a', 'go'), meta = el('p', 'meta'); go.href = link(first.href); go.append(el('b', 'num', first.q), el('span', 'u', T('格空位', '枠の空き')), el('span', 'see', T('看空位表', '空き状況を見る')));
+  meta.append(el('span', '', `${day(first.iso) || md(first.iso)} ${first.time} 更新`)); if (TESTING > first.iso.replace(/-/g, '')) meta.append(el('span', 'test', T('测试中', 'テスト中')));
+  const cols = el('div', 'cols'), days = el('div', 'days'), side = el('div', 'side'); side.append(logs); cols.append(days, side); tabs.after(go, meta, cols);
   // 一天的空位
   const sec = d => {
     const s = el('section', 'd'), l = el('div', 'dt'), r = el('div', 'hs'); l.append(el('small', '', `${+d.iso.slice(5, 7)}月`), el('span', 'num', +d.iso.slice(8)), el('small', d.w === '土' ? 'sat' : 'sun', d.w)); if (day(d.iso)) l.append(el('strong', '', day(d.iso)));
@@ -123,7 +124,7 @@ function keyDates(now = Date.now()) {
     const rows = [...new DOMParser().parseFromString(html, 'text/html').querySelector('table').rows], y = +first.iso.slice(0, 4), m0 = +first.iso.slice(5, 7);
     const D = [...rows[0].cells].slice(1).map(c => { const x = c.textContent.match(/(\d+)\/(\d+)(\S)/), m = +x[1]; return { iso: `${y + (m < m0)}-${x[1].padStart(2, 0)}-${x[2].padStart(2, 0)}`, w: x[3], at: {} }; });
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); [...r.cells].slice(1).forEach((c, i) => { if (D[i].iso === TODAY && h <= HOUR) return; c.innerHTML.split(/<br\s*\/?>/i).filter(s => s.trim()).forEach(s => { const x = new DOMParser().parseFromString(s, 'text/html').body.textContent.trim(); (D[i].at[x.replace(/\s*新$/, '')] ??= {})[h] = /新$/.test(x) || /b8ebad/i.test(s); }); }); });
-    const live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length), n = week ? live.length : 3;
+    const live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length), n = week ? live.length : 2;
     live.slice(0, n).forEach(d => days.append(sec(d))); if (!live.length) days.append(el('p', 'nil', T('现在没有空位', '現在、空きはありません')));
     if (live.length <= n) return;
     const h = el('h2', '', T('之后的日子', 'これ以降の日')); h.append(el('small', '', T('点日期看空位，数字是格数', '日付を押すと表示（数字は枠数）')));
@@ -131,5 +132,5 @@ function keyDates(now = Date.now()) {
     live.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', run ? 'run' : ''); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.append(el('b', '', md(d.iso)), el('small', d.w === '土' ? 'sat' : 'sun', d.w), el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0)));
       b.onclick = () => { if (open) open.setAttribute('aria-expanded', 'false'); pane.textContent = ''; if (open === b) { open = null; return; } open = b; b.setAttribute('aria-expanded', 'true'); pane.append(sec(d)); pane.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; cal.append(b); });
     side.prepend(h, cal, pane);
-  }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点「看完整空位表」', '読み込めませんでした。「空き状況の一覧を見る」からご覧ください'))));
+  }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点上面的「看空位表」', '読み込めませんでした。上の「空き状況を見る」からご覧ください'))));
 })();
