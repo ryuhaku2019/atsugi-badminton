@@ -11,6 +11,8 @@ def read(t):
     if v not in HALLS: raise ValueError(f'没有这个馆：{v}')
     if not 9 <= s < e <= 22: raise ValueError('时间要在9:00～22:00')
     return {'d': str(d), 's': s, 'e': e, 'v': v, 'p': int(m[7] or 0), 'q': int(m[8] or 0), 'n': (m[9] or '').strip()[:60]}
+NOW = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).replace(tzinfo=None)
+def over(d, e): return dt.datetime.combine(dt.date.fromisoformat(d), dt.time(int(e))) <= NOW  # 活动结束了
 def key(x): return f"{x['d']} {x['s']}-{x['e']} {x['v']}"
 def load(clean=False):
     """每场只留最新的一条。没有自己填人数的，用 auto.json（調整さん）的，并记上 a=1"""
@@ -27,5 +29,13 @@ def load(clean=False):
         new[k] = x; L.append(x)
     return sorted(L, key=lambda x: (x['d'], x['s'], x['v']))
 def save():
+    """活动已经结束的：预约文件和人数记录都删掉。正在进行的留着"""
+    for f in glob.glob('booked/*.txt'):
+        try: x = read(open(f, encoding='utf-8').read())
+        except Exception: continue
+        if over(x['d'], x['e']): os.remove(f); print(f'已结束，删除：{key(x)}')
+    if os.path.exists(F := 'booked/auto.json'):
+        A = json.load(open(F, encoding='utf-8')); B = {k: v for k, v in A.items() if not over(k[:10], k.split()[1].split('-')[1])}
+        if A != B: json.dump(B, open(F, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
     L = load(True); json.dump(L, open('booked/list.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); print(f'已预约 {len(L)}条')
 if __name__ == '__main__': save()

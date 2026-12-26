@@ -51,3 +51,7 @@ if err and all(e.startswith('这份数据已经上传过') for e in err): print(
 if err: print('检查不通过，不生成结果:'); print('\n'.join(err)); sys.exit(1)
 json.dump(dict(today=str(T), time=f'{start}-{now:%H:%M}', stamp=f'{now:%Y%m%d-%H%M%S}', header=H, closed_row=closed, venues=out), open('data.json', 'w'), ensure_ascii=False)
 print('检查通过: 13馆', N, '个日期', sum(len(re.findall('○', r)) for a in out.values() for r in a), '个○（含范围外）')
+try:  # 没有还没结束的活动，就不用打开調整さん
+    sys.path.insert(0, 'tools'); import booked
+    if not [b for b in booked.load() if not booked.over(b['d'], b['e'])]: print('参加人数：没有还没结束的活动，不用取，跳过这一步')
+except Exception: pass
