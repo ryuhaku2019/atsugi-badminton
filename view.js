@@ -103,7 +103,7 @@ function keyDates(now = Date.now()) {
       const m = el('span', 'm'); iso = `${k[1]}-${k[2]}-${k[3]}`;
       body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) m.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`)), `　${merge(x[3], iso === TODAY)}　`); else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
       const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T(`首次查询，${q}格`, `初回の確認、${q}枠`); cnt++; lastT ||= time;
-      if (!first) first = { href: a.getAttribute('href'), q, iso, time };
+      if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
       a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
     });
     const s = dt.querySelector('summary'); s.textContent = ''; s.append(el('b', '', day(iso) || md(iso)), el('span', 'm', T(`${cnt}次　最后 ${lastT}`, `${cnt}回　最終 ${lastT}`)));
@@ -111,7 +111,19 @@ function keyDates(now = Date.now()) {
   });
   if (!first) { about.before(logs); return; }
   // 总格数＝按钮，打开最新的空位表
-  const go = el('a', 'go'), u = el('span', 'u', T('格空位', '枠の空き')); go.href = link(first.href); u.append(el('small', '', `${day(first.iso) || md(first.iso)} ${first.time} 更新`)); go.append(el('b', 'num', first.q), u, el('span', 'see', T('看空位表', '表を見る')));
+  // 按钮中间的简报。第一行：新增连续时段 > 新增几格 > 减少几格 > 与上次相同；第二行：在哪里，或现在有几处连续时段
+  const brief = el('span', 'news'), chg = first.body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格/)).filter(Boolean).map(x => ({ up: /新增|多/.test(x[1]), n: +x[2] })), inc = chg.find(x => x.up), dec = chg.find(x => !x.up);
+  const cell = x => T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`);
+  const say = D => {
+    const R = []; (D || []).forEach(d => Object.entries(d.at).forEach(([v, o]) => { for (let h = 9; h < 22; h++) { if (!(h in o)) continue; let e = h, n = false; while (e in o) { if (o[e]) n = true; e++; } R.push({ d, v, h, e, n, long: e - h > 1 }); h = e; } }));
+    const L = R.filter(r => r.long), nl = inc ? L.filter(r => r.n) : [], ns = inc ? R.filter(r => r.n) : [];
+    const at = (r, k) => `${r.v} ${r.d.iso === TODAY || r.d.iso === TOMORROW ? day(r.d.iso) : md(r.d.iso)} ${r.long ? `${r.h}–${r.e}` : r.h}${T('点', '時')}${k > 1 ? T(' 等', ' 他') : ''}`;
+    const b = nl.length ? T(`新增连续${nl[0].e - nl[0].h}小时`, `新しい連続${nl[0].e - nl[0].h}時間`) : inc ? cell(inc) + (dec ? ' ' + cell(dec) : '') : dec ? cell(dec) : /与上次相同/.test(first.body) ? T('与上次相同', '前回と同じ') : T('最新结果', '最新の結果');
+    brief.textContent = ''; brief.append(el('b', nl.length || inc ? 'new' : '', b));
+    if (D) brief.append(el('small', '', nl.length ? at(nl[0], nl.length) : ns.length ? at(ns[0], ns.length) : L.length ? T(`连续时段 ${L.length}处`, `連続枠 ${L.length}件`) : T('没有连续时段', '連続枠なし')));
+  };
+  say();
+  const go = el('a', 'go'), u = el('span', 'u', T('格空位', '枠の空き')); go.href = link(first.href); u.append(el('small', '', first.iso === TODAY ? `${first.time} 更新` : `${day(first.iso) || md(first.iso)} ${first.time}`)); go.append(el('b', 'num', first.q), u, brief, el('span', 'see', T('查看', '見る')));
   if (TESTING > first.iso.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中')));
   const cols = el('div', 'cols'), days = el('div', 'days'), side = el('div', 'side'); side.append(logs); cols.append(days, side); tabs.after(go, cols);
   // 一天的空位
@@ -125,7 +137,7 @@ function keyDates(now = Date.now()) {
     const rows = [...new DOMParser().parseFromString(html, 'text/html').querySelector('table').rows], y = +first.iso.slice(0, 4), m0 = +first.iso.slice(5, 7);
     const D = [...rows[0].cells].slice(1).map(c => { const x = c.textContent.match(/(\d+)\/(\d+)(\S)/), m = +x[1]; return { iso: `${y + (m < m0)}-${x[1].padStart(2, 0)}-${x[2].padStart(2, 0)}`, w: x[3], at: {} }; });
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); [...r.cells].slice(1).forEach((c, i) => { if (D[i].iso === TODAY && h <= HOUR) return; c.innerHTML.split(/<br\s*\/?>/i).filter(s => s.trim()).forEach(s => { const x = new DOMParser().parseFromString(s, 'text/html').body.textContent.trim(); (D[i].at[x.replace(/\s*新$/, '')] ??= {})[h] = /新$/.test(x) || /b8ebad/i.test(s); }); }); });
-    const live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length), n = week ? live.length : 2;
+    const live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length), n = week ? live.length : 2; say(live);
     live.slice(0, n).forEach(d => days.append(sec(d))); if (!live.length) days.append(el('p', 'nil', T('现在没有空位', '現在、空きはありません')));
     if (live.length <= n) return;
     const h = el('h2', '', T('之后的日子', 'これ以降の日')); h.append(el('small', '', T('点日期看空位，数字是格数', '日付を押すと表示（数字は枠数）')));
@@ -133,5 +145,5 @@ function keyDates(now = Date.now()) {
     live.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', run ? 'run' : ''); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); { const l = el('span'); l.append(el('small', d.w === '土' ? 'sat' : 'sun', d.w), ' ', el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0))); b.append(el('b', '', md(d.iso)), l); }
       b.onclick = () => { if (open) open.setAttribute('aria-expanded', 'false'); pane.textContent = ''; if (open === b) { open = null; return; } open = b; b.setAttribute('aria-expanded', 'true'); pane.append(sec(d)); pane.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; cal.append(b); });
     side.prepend(h, cal, pane);
-  }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点上面的「看空位表」', '読み込めませんでした。上の「表を見る」からご覧ください'))));
+  }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点上面的「查看」', '読み込めませんでした。上の「見る」からご覧ください'))));
 })();
