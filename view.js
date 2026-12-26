@@ -17,11 +17,16 @@ function lay(at) {
 }
 const md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`;
 // 备注里的新增/减少。那次查询时已经开始的场地是时间过了才消失的，不算减少（past = 这样的格数）
-const changes = (body, iso, min) => { const past = []; const list = body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/)).filter(Boolean).map(x => { const up = /新增|多/.test(x[1]); let a = x[3].split('、'), n = +x[2]; if (!up) { const b = a.filter(z => { const q = z.match(/^(\D+)(\d+\/\d+) (\d+):00-/), o = q && q[2] === md(iso) && q[3] * 60 <= min; if (o) past.push([q[1], +q[3]]); return !o; }); n -= a.length - b.length; a = b; } return { up, n, t: a.join('、') }; }).filter(x => x.n > 0); return { list, past }; };
+const changes = (body, iso, min) => { const past = []; const list = body.split('；').map(s => s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/)).filter(Boolean).map(x => { const up = /新增|多/.test(x[1]); let a = x[3].split('、'), n = +x[2]; if (!up) { const b = a.filter(z => { const q = z.match(/^(\D+)(\d+\/\d+) (\d+):00-/), o = q && q[2] === md(iso) && q[3] * 60 <= min; if (o) past.push([q[1], +q[3], z]); return !o; }); n -= a.length - b.length; a = b; } return { up, n, t: a.join('、') }; }).filter(x => x.n > 0); return { list, past }; };
 // 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘 1/10 9:00–11:00；单独1小时只写开始时间
 const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); const p = h => String(h).padStart(2, 0) + ':00'; return o.map(q => q.raw ? [q.raw] : [q.v, now && q.d === md(TODAY) ? T('今天', '今日') : q.d, `${p(q.b)}-${p(q.e)}`]); };
 // 新增/减少：标签、场馆、日期、时间，各列对齐
-function segs(m, list, now, past = 0) { const el = (t, c, x) => { const n = document.createElement(t); n.className = c; if (x != null) n.textContent = x; return n; }; m.classList.add('segs'); list.forEach(x => { const g = el('span', 'seg'); g.append(el('span', x.up ? 'up' : 'dn', T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`))); merge(x.t, now).forEach(z => z.forEach((s, c) => g.append(el('span', c ? 'c' + c : z.length > 1 ? 'c0' : 'c0 raw', s)))); m.append(g); }); if (past) { const g = el('span', 'seg'); g.append(el('span', 'pa', T(`过时${past}格`, `${past}枠経過`))); m.append(g); } }
+function segs(m, list, now, past = []) {
+  const el = (t, c, x) => { const n = document.createElement(t); n.className = c; if (x != null) n.textContent = x; return n; }; m.classList.add('segs');
+  const add = (c, x, text) => { const g = el('span', 'seg ' + c); g.append(el('span', c, x)); merge(text, now).forEach(z => z.forEach((s, i) => g.append(el('span', i ? 'c' + i : z.length > 1 ? 'c0' : 'c0 raw', s)))); m.append(g); };
+  list.forEach(x => add(x.up ? 'up' : 'dn', T(`${x.up ? '新增' : '减少'}${x.n}格`, `${x.n}枠${x.up ? '増' : '減'}`), x.t));
+  if (past.length) add('pa', T(`过时${past.length}格`, `${past.length}枠経過`), past.map(p => p[2]).join('、'));
+}
 const TESTING = '9999'; // 还在测试中。测试结束时改成结束日期，例如 '20270104'：这天以前的记录仍显示「测试中」
 // 重要日期（日本时间）。抽签：使用月3个月前的1日～月底申请，2个月前的1日抽签，当月月底前本予約；2个月前的2日9:00起先到先得
 function keyDates(now = Date.now()) {
@@ -108,7 +113,7 @@ function keyDates(now = Date.now()) {
     if (p && p.tagName === 'P' && m) {
       const x = p.textContent.match(/^(\d+)格(?:，(.*?))?。(by .*?。)?/s), [hh, mm] = m[3].split('-').pop().split(':');
       if (x) { const C = changes(x[2] || '', m[2], hh * 60 + +mm), rest = C.list.length || C.past.length ? '' : x[2] ? (JA ? noteJa(x[2]) : x[2]) : '';
-        p.textContent = T(`${x[1]}格${rest ? '，' + rest : ''}。${x[3] || ''}`, `空き${x[1]}枠${rest ? '、' + rest : ''}。`); if (C.list.length || C.past.length) { const s = el('div', 'chg'); segs(s, C.list, m[2] === TODAY, C.past.length); p.after(s); } }
+        p.textContent = T(`${x[1]}格${rest ? '，' + rest : ''}。${x[3] || ''}`, `空き${x[1]}枠${rest ? '、' + rest : ''}。`); if (C.list.length || C.past.length) { const s = el('div', 'chg'); segs(s, C.list, m[2] === TODAY, C.past); p.after(s); } }
     }
     return;
   }
@@ -125,7 +130,7 @@ function keyDates(now = Date.now()) {
       let body = raw.replace(/，?by .*$/, ''); const q = parseInt(body) || 0; body = body.replace(/^\d+格，?/, '');
       const m = el('span', 'm'); iso = `${k[1]}-${k[2]}-${k[3]}`;
       const C = changes(body, iso, +k[4] * 60 + +k[5]);
-      if (C.list.length || C.past.length) segs(m, C.list, iso === TODAY, C.past.length);
+      if (C.list.length || C.past.length) segs(m, C.list, iso === TODAY, C.past);
       else if (!C.list.length) m.append(body.split('；').filter(Boolean).map(s => JA ? s.split('，').map(wordJa).join('、') : s).join(' '));
       const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T('首次查询', '初回の確認') + (q ? T(`，${q}格`, `、${q}枠`) : ''); cnt++; lastT ||= time;
       if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
