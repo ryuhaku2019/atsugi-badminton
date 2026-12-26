@@ -35,8 +35,9 @@ const PLACE = Object.fromEntries(`厚木北|厚木市元町9-4|223-3147
 森の里|厚木市森の里1-31-1|250-5262
 上荻野|厚木市上荻野1925-1|242-5330|荻野公民館上荻野分館`.split('\n').map(l => { const [v, addr, tel, name] = l.split('|'); return [v, { addr, tel: '046-' + tel, name: name || v + '公民館' }]; }));
 // 一天的排法。at = {馆: {小时: 是不是新空位}}。时间连着的馆排在最前面，每个小时都在同一个位置；其他按固定顺序排在后面
-function lay(at) {
-  const hs = [...new Set(Object.values(at).flatMap(o => Object.keys(o).map(Number)))].sort((a, b) => a - b), row = Object.fromEntries(hs.map(h => [h, []])), runs = [], ix = v => (HALLS.indexOf(v) + 99) % 99;
+function lay(at, mine = []) {
+  const hs = [...new Set([...Object.values(at).flatMap(o => Object.keys(o).map(Number)), ...mine.flatMap(b => Array.from({ length: b.e - b.s }, (_, i) => b.s + i))])].sort((a, b) => a - b), row = Object.fromEntries(hs.map(h => [h, []])), runs = [], ix = v => (HALLS.indexOf(v) + 99) % 99;
+  mine.forEach(b => { let c = 0; for (let x = b.s; x < b.e; x++) if (row[x][c]) { c++; x = b.s - 1; } for (let x = b.s; x < b.e; x++) row[x][c] = { v: b.v, me: 1, a: x === b.s, z: x === b.e - 1 }; });
   for (const v in at) for (const h of hs) { if (!(h in at[v]) || h - 1 in at[v] || !(h + 1 in at[v])) continue; let e = h; while (e in at[v]) e++; runs.push([h, e, v]); }
   runs.sort((a, b) => a[0] - b[0] || b[1] - a[1] || ix(a[2]) - ix(b[2])).forEach(([h, e, v]) => { let c = 0; for (let x = h; x < e; x++) if (row[x][c]) { c++; x = h - 1; } for (let x = h; x < e; x++) row[x][c] = { v, run: 1, a: x === h, z: x === e - 1, n: at[v][x] }; });
   for (const h of hs) Object.keys(at).filter(v => h in at[v] && !row[h].some(k => k && k.v === v)).sort((a, b) => ix(a) - ix(b)).forEach(v => { let c = 0; while (row[h][c]) c++; row[h][c] = { v, n: at[v][h] }; });
@@ -229,12 +230,47 @@ function keyDates(now = Date.now()) {
     cp.onclick = async () => { try { await navigator.clipboard.writeText(P.addr); cp.textContent = T('已复制', 'コピーしました'); } catch { cp.textContent = T('请长按地址复制', '住所を長押ししてください'); } };
     const R = []; live.forEach(d => { const o = d.at[v] || {}; for (let h = 9; h < 22; h++) if (h in o) { let e = h; while (e in o) e++; R.push([`${day(d.iso) || `${md(d.iso)}${d.w}`} ${h}:00–${e}:00`, e - h > 1]); h = e; } });
     fr.append(el('b', '', T('这个馆最近的空位', 'この館の直近の空き') + (week ? T('（1周内）', '（1週間）') : ''))); R.slice(0, 6).forEach(r => fr.append(el('span', r[1] ? 'y' : '', r[0]))); if (R.length > 6) fr.append(el('span', 'mo', T(`另有${R.length - 6}处`, `ほか${R.length - 6}件`)));
-    bt.append(map, cp, book(T('去官方系统预约', '公式システムで予約'))); box.append(x, h, dl, bt, fr); sheet.textContent = ''; sheet.append(box); sheet.showModal(); map.focus({ preventScroll: true });
+    bt.append(map, cp, book(T('去官方系统预约', '公式システムで予約'))); const my = mine.filter(b => b.v === v), mb = el('div', 'mine'); my.forEach(b => mb.append(row1(b))); box.append(x, h, ...(my.length ? [mb] : []), dl, bt, fr); sheet.textContent = ''; sheet.append(box); sheet.showModal(); map.focus({ preventScroll: true });
   };
+  // 已预约的场地。数据在 booked/ 里，一个文件一条，GitHub 自动整理成 list.json。「添加」「删除」只在打开过 ?edit=1 的手机上显示，存的时候要用自己的 GitHub 账号
+  const REPO = 'https://github.com/ryuhaku2019/atsugi-badminton/', mbox = el('section', 'mine'); let mine = [], raw = '', edit = false;
+  try { const q = new URLSearchParams(location.search).get('edit'); if (q === '1') localStorage.setItem('edit', '1'); if (q === '0') localStorage.removeItem('edit'); edit = localStorage.getItem('edit') === '1'; } catch {}
+  const when = b => `${day(b.d) ? day(b.d) + ' ' : ''}${md(b.d)}（${wk(b.d)}）`, out = (href, x) => { const a = el('a', '', x); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const row1 = (b, last) => { const r = el('div', 'r'); r.append(el('b', '', when(b)), el('b', '', `${b.s}:00–${b.e}:00`), last || el('b', '', T('已预约', '予約済み'))); if (b.n) r.append(el('small', '', '※' + b.n)); return r; };
+  const showMine = () => {
+    mbox.textContent = ''; if (!mine.length && !edit) { mbox.remove(); return; }
+    const h = el('h2', '', T('已预约', '予約済み')); if (edit) { const a = el('button', 'ad', T('＋ 添加', '＋ 追加')); a.type = 'button'; a.onclick = form; h.append(a); } mbox.append(h);
+    mine.forEach(b => { const v = el('button', 'hv', b.v); v.type = 'button'; v.onclick = () => card(b.v); const r = row1(b, v); if (edit) { const x = out(`${REPO}delete/main/booked/${encodeURIComponent(b.f)}`, T('删除', '削除')); x.className = 'del'; x.addEventListener('click', watch); r.append(x); } mbox.append(r); });
+    if (!mine.length) mbox.append(el('p', 'no', T('还没有登记', 'まだ登録がありません'))); (old.isConnected ? old : go).after(mbox);
+  };
+  const getMine = () => fetch(up + 'booked/list.json', { cache: 'no-store' }).then(r => r.ok ? r.text() : '[]').then(x => { if (x === raw) return; raw = x; mine = JSON.parse(x).filter(b => PLACE[b.v] && new Date(`${b.d}T${String(b.e).padStart(2, 0)}:00:00+09:00`) > new Date()); showMine(); if (live.length) draw(); }).catch(() => {});
+  let tm = 0; const watch = () => { let n = 0; clearInterval(tm); tm = setInterval(() => { getMine(); if (++n > 20) clearInterval(tm); }, 15e3); }; // 存完以后每15秒看一次，共5分钟
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && getMine());
+  // 从「2026/12/26(土) 16:00-19:00 厚木南公民館 ※备注」这样的文字里读出来
+  const parse = x => {
+    x = x.normalize('NFKC').replace(/緑[ケヶが]丘|绿丘/g, '緑ヶ丘'); const d = x.match(/(?:(\d{4})\s*[\/.\-年]\s*)?(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})(?!\s*:)/), h = x.match(/(\d{1,2})(?::00|時|时|点)?\s*[-–—~〜到至]\s*(\d{1,2})(?::00|時|时|点)/), v = [...HALLS].sort((a, b) => b.length - a.length).find(v => x.includes(v)), n = x.match(/[※*]\s*(.+)/), p = k => String(k).padStart(2, 0); let iso = '';
+    if (d) { iso = `${d[1] || TODAY.slice(0, 4)}-${p(d[2])}-${p(d[3])}`; if (!d[1] && iso < TODAY) iso = `${+TODAY.slice(0, 4) + 1}${iso.slice(4)}`; } return { iso, s: h && +h[1], e: h && +h[2], v, n: n ? n[1].trim() : '' };
+  };
+  const form = () => {
+    const box = el('div', 'in fm'), x = el('button', 'x', '×'), h = el('h2', '', T('添加已预约', '予約済みを追加')), ta = el('textarea'), g = el('div', 'g'), D = el('input'), S = el('select'), E = el('select'), V = el('select'), N = el('input'), bt = el('div', 'bt'), ok = out('#', T('登记', '登録')), no = el('button', '', T('取消', 'キャンセル')), er = el('p', 'er');
+    const fld = (t, i) => { const l = el('label', '', t); l.append(i); return l; }, opt = (s, v, t) => { const o = el('option', '', t); o.value = v; s.append(o); };
+    x.type = no.type = 'button'; x.setAttribute('aria-label', T('关闭', '閉じる')); x.onclick = no.onclick = () => sheet.close(); h.id = 'sh'; sheet.setAttribute('aria-labelledby', 'sh'); ta.rows = 2; ta.placeholder = '2026/12/26(土) 16:00-19:00 厚木南公民館 ※…'; D.type = 'date'; D.min = TODAY; N.maxLength = 40; er.setAttribute('role', 'status');
+    opt(S, '', '－'); opt(E, '', '－'); opt(V, '', T('请选择', '選択')); for (let i = 9; i < 22; i++) { opt(S, i, i + ':00'); opt(E, i + 1, i + 1 + ':00'); } HALLS.forEach(v => opt(V, v, v));
+    ta.oninput = () => { const r = parse(ta.value); if (r.iso) D.value = r.iso; if (r.s) S.value = r.s; if (r.e) E.value = r.e; if (r.v) V.value = r.v; if (r.n) N.value = r.n.slice(0, 40); };
+    ok.addEventListener('click', e => {
+      const bad = !D.value || !S.value || !E.value || !V.value ? T('日期、时间、场馆都要选', '日付・時間・館を選んでください') : +E.value <= +S.value ? T('结束时间要比开始晚', '終了は開始より後にしてください') : D.value < TODAY ? T('日期已经过了', '過去の日付です') : ''; er.textContent = bad; if (bad) { e.preventDefault(); return; }
+      const p = k => String(k).padStart(2, 0), d = D.value, n = N.value.replace(/\s+/g, ' ').replace(/^※\s*/, '').trim(), text = `${d.replace(/-/g, '/')}(${wk(d)}) ${p(S.value)}:00-${p(E.value)}:00 ${PLACE[V.value].name.replace(/^荻野公民館上荻野分館$/, '上荻野公民館')}${n ? ' ※' + n : ''}`;
+      ok.href = `${REPO}new/main?filename=${encodeURIComponent(`booked/${d.replace(/-/g, '')}-${p(S.value)}00-${p(E.value)}00-${V.value}.txt`)}&value=${encodeURIComponent(text + '\n')}`; watch();
+      setTimeout(() => { box.textContent = ''; const c = el('button', '', T('关闭', '閉じる')), b2 = el('div', 'bt'), ol = el('ol'); c.type = 'button'; c.onclick = () => sheet.close(); T(['在打开的 GitHub 画面，点右上角绿色的「Commit changes…」', '弹出来以后，再点一次绿色的「Commit changes」', '回到这里，1～2分钟后自动出现'], ['開いた GitHub の画面で、右上の緑の「Commit changes…」を押す', '出てきた画面で、もう一度緑の「Commit changes」を押す', 'ここに戻ると、1～2分後に自動で表示されます']).forEach(q => ol.append(el('li', '', q))); b2.append(c); const h2 = el('h2', '', T('还差最后一步', 'あと一歩です')); h2.id = 'sh'; box.append(h2, el('p', 'tx', text), ol, b2); }, 300);
+    });
+    g.append(fld(T('日期', '日付'), D), fld(T('开始', '開始'), S), fld(T('结束', '終了'), E)); bt.append(ok, no); box.append(x, h, fld(T('把预约情报贴在这里', '予約情報を貼り付け'), ta), el('p', 'or', T('贴上以后，下面自动填好。也可以不贴，直接选', '貼り付けると下が自動で入ります。直接選んでもかまいません')), g, fld(T('场馆', '館'), V), fld(T('备注（可以不写）', 'メモ（任意）'), N), er, bt); sheet.textContent = ''; sheet.append(box); box.addEventListener('input', () => { er.textContent = ''; }); sheet.showModal(); ta.focus({ preventScroll: true });
+  };
+  getMine();
   // 一天的空位
   const sec = d => {
     const s = el('section', 'd'), l = el('div', 'dt'), r = el('div', 'hs'); l.append(el('small', '', `${+d.iso.slice(5, 7)}月`), el('span', 'num', +d.iso.slice(8)), el('small', d.w === '土' ? 'sat' : 'sun', d.w)); if (day(d.iso)) l.append(el('strong', '', day(d.iso)));
-    lay(d.at).forEach(([h, ks]) => { const p = el('p'), g = el('span', 'g3'); p.append(el('b', '', `${h}:00`), g); ks.forEach((k, c) => { if (!k) return; const o = el('i', (k.run ? 'y' + (k.a ? ' a' : '') + (k.z ? ' z' : '') : '') + (k.n ? ' g' : '')), x = el('span', '', k.v), bt = el('button', 'hn'); if (k.n) x.append(el('sup', '', '新')); bt.type = 'button'; bt.setAttribute('aria-haspopup', 'dialog'); bt.onclick = () => card(k.v); bt.append(x); o.append(bt); o.style.gridColumn = c % 3 + 1; o.style.gridRow = (c / 3 | 0) + 1; g.append(o); }); r.append(p); });
+    const M = mine.filter(b => b.d === d.iso), at = {}; for (const v in d.at) for (const h in d.at[v]) if (!M.some(b => b.v === v && h >= b.s && h < b.e)) (at[v] ??= {})[h] = d.at[v][h];
+    lay(at, M).forEach(([h, ks]) => { const p = el('p'), g = el('span', 'g3'); p.append(el('b', '', `${h}:00`), g); ks.forEach((k, c) => { if (!k) return; const o = el('i', (k.run || k.me ? (k.me ? 'me' : 'y') + (k.a ? ' a' : '') + (k.z ? ' z' : '') : '') + (k.n ? ' g' : '')), x = el('span', '', k.v), bt = el('button', 'hn'); if (k.n) x.append(el('sup', '', '新')); bt.type = 'button'; bt.setAttribute('aria-haspopup', 'dialog'); bt.onclick = () => card(k.v); bt.append(x); o.append(bt); o.style.gridColumn = c % 3 + 1; o.style.gridRow = (c / 3 | 0) + 1; g.append(o); }); r.append(p); });
     s.append(l, r); return s;
   };
   // 筛选：时间、连续2小时以上、场馆。只影响这一页的显示，选择记在自己的手机里
@@ -264,7 +300,7 @@ function keyDates(now = Date.now()) {
     if (L.length <= n) return;
     const h = el('h2', '', T('之后的日子', 'これ以降の日')); h.append(el('small', '', T('点日期看空位，数字是格数', '日付を押すと表示（数字は枠数）')));
     const cal = el('div', 'cal'), pane = el('div', 'pane'); let open;
-    L.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', run ? 'run' : ''); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); { const l = el('span'); l.append(el('small', d.w === '土' ? 'sat' : 'sun', d.w), ' ', el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0))); b.append(el('b', '', md(d.iso)), l); }
+    L.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', (run ? 'run' : '') + (mine.some(b => b.d === d.iso) ? ' my' : '')); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); { const l = el('span'); l.append(el('small', d.w === '土' ? 'sat' : 'sun', d.w), ' ', el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0))); b.append(el('b', '', md(d.iso)), l); }
       b.onclick = () => { if (open) open.setAttribute('aria-expanded', 'false'); pane.textContent = ''; if (open === b) { open = null; return; } open = b; b.setAttribute('aria-expanded', 'true'); pane.append(sec(d)); pane.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; cal.append(b); });
     later.append(h, cal, pane);
   };

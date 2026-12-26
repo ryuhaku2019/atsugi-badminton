@@ -1,0 +1,25 @@
+name: 已预约的场地
+on:
+  push:
+    branches: [main]
+    paths: ['booked/*.txt']
+permissions:
+  contents: write
+concurrency:
+  group: booked
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for i in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 tools/booked.py; git add booked/list.json
+            git diff --cached --quiet && { echo 没有变化; exit 0; }
+            git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "已预约的场地：更新列表"
+            git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo 三次都没能上传; exit 1
