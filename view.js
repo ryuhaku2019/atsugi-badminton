@@ -98,13 +98,11 @@ function keyDates(now = Date.now()) {
     [...rows[0].cells].forEach((c, i) => i && c.classList.add(/土$/.test(days[i]) ? 'sat' : 'sun'));
     const at = {};
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); [...r.cells].slice(1).forEach((c, i) => c.innerHTML.split(/<br\s*\/?>/i).filter(s => s.trim()).forEach(s => { const t = el('i'); t.innerHTML = s; const x = t.textContent.trim(); ((at[days[i + 1]] ??= {})[x.replace(/\s*新$/, '')] ??= {})[h] = /新$/.test(x) || /b8ebad/i.test(s); })); });
-    // 今天已经过了时间的：不算连续和新空位，最后写成灰色「过」
-    const [qh, qm] = m ? m[3].split('-').pop().split(':') : [0, 0], td = m ? days.findIndex(d => d.slice(0, -1) === md(m[2])) : -1, gone = [];
-    if (td > 0) for (const [v, o] of Object.entries(at[days[td]] || {})) for (const h of Object.keys(o)) if (h * 60 <= qh * 60 + +qm) { gone.push([v, +h, 0]); delete o[h]; if (!Object.keys(o).length) delete at[days[td]][v]; }
+    // 「过」：今天开始时间已到、而且真的从系统里消失了的。还列着的照常显示（跟 tools/past.py 一样）
+    const td = m ? days.findIndex(d => d.slice(0, -1) === md(m[2])) : -1;
     const passed = (v, h, off) => { const r = rows[h - 8]; if (!r) return; const c = r.cells[td]; if ([...c.children].some(x => x.dataset.v === v)) return; const o = el('span', 'c p' + (off ? ' off' : ''), v); o.dataset.v = v; o.append(el('sup', '', T('过', '過'))); c.append(o); c.classList.add('pt'); r.className = ''; };
     const L = Object.fromEntries(Object.entries(at).map(([d, o]) => [d, Object.fromEntries(lay(o))]));
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); let any = false; [...r.cells].slice(1).forEach((c, i) => { c.textContent = ''; ((L[days[i + 1]] || {})[h] || []).filter(Boolean).forEach(k => { any = true; const o = el('span', 'c' + (k.run ? ' y' : '') + (k.n ? ' g' : ''), k.v); if (k.n) o.append(el('sup', '', '新')); c.append(o); }); }); if (!any) r.className = 'none'; });
-    gone.forEach(g => passed(...g));
     // 今天早些时候过了时间、已经从系统里消失的，从当天的更新记录里补回来
     if (td > 0) fetch('./').then(r => r.ok ? r.text() : '').then(x => { const now = m[3].split('-').pop(), off = []; new DOMParser().parseFromString(x, 'text/html').querySelectorAll('li').forEach(li => { const a = li.querySelector('a'), k = a && a.getAttribute('href').match(/(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)\d*\.html$/); if (!k || `${k[1]}-${k[2]}-${k[3]}` !== m[2] || `${k[4]}:${k[5]}` > now) return; changes(li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/，?by .*$/, '').replace(/^\d+格，?/, ''), m[2], k[4] * 60 + +k[5]).past.forEach(g => off.push(g)); }); off.sort((a, b) => HALLS.indexOf(a[0]) - HALLS.indexOf(b[0])).forEach(([v, h]) => passed(v, h, 1)); }).catch(() => {});
     // 表头和时间写短一点，手机上一屏能看完9点到22点
@@ -121,7 +119,7 @@ function keyDates(now = Date.now()) {
     const l = $('h3')[0]; if (l && l.nextElementSibling) l.nextElementSibling.classList.add('legend');
     if (l && l.nextElementSibling) {
       l.textContent = T('标记说明', '印の見方'); const g = l.nextElementSibling, pt = (g.textContent.match(/上一次查询：([\d: -]+)/) || [])[1]; g.textContent = '';
-      [['y', T('连续2小时以上：同一个馆时间连着的空位，排在最前面。', '2時間以上の連続：同じ館で続けて空いている枠。先頭に並べています。')], ['g', T(`新空位：上一次没有，这一次变成有空。${pt ? `（上一次查询：${pt.trim()}）` : ''}`, `新しい空き：前回は空いておらず、今回空いた枠です。${pt ? `（前回の確認：${pt.trim()}）` : ''}`)], ['', T('没有标记：上一次就有的单独1小时空位。', '印なし：前回から空いている1時間だけの枠。')], ['p', T('今天已经过了时间的空位。', '今日のうち、開始時刻を過ぎた枠。')], ['', T('已被订走的空位：直接从表里消失，不另作标记。', '予約が入った枠：表から消えます（印は付きません）。')]].forEach(([c, x]) => { const q = el('span', 'k'); if (c) { const o = el('span', 'c ' + c, T('馆名', '館名')); if (c !== 'y') o.append(el('sup', '', c === 'g' ? '新' : T('过', '過'))); q.append(o); } else q.textContent = '—'; const r = el('span', 'lr'); r.append(q, el('span', '', x)); g.append(r); });
+      [['y', T('连续2小时以上：同一个馆时间连着的空位，排在最前面。', '2時間以上の連続：同じ館で続けて空いている枠。先頭に並べています。')], ['g', T(`新空位：上一次没有，这一次变成有空。${pt ? `（上一次查询：${pt.trim()}）` : ''}`, `新しい空き：前回は空いておらず、今回空いた枠です。${pt ? `（前回の確認：${pt.trim()}）` : ''}`)], ['', T('没有标记：上一次就有的单独1小时空位。', '印なし：前回から空いている1時間だけの枠。')], ['p', T('今天已经过了时间、从系统里消失的空位。', '今日、開始時刻を過ぎてシステムから消えた枠。')], ['', T('已被订走的空位：直接从表里消失，不另作标记。', '予約が入った枠：表から消えます（印は付きません）。')]].forEach(([c, x]) => { const q = el('span', 'k'); if (c) { const o = el('span', 'c ' + c, T('馆名', '館名')); if (c !== 'y') o.append(el('sup', '', c === 'g' ? '新' : T('过', '過'))); q.append(o); } else q.textContent = '—'; const r = el('span', 'lr'); r.append(q, el('span', '', x)); g.append(r); });
     }
     if (p && p.tagName === 'P' && m) {
       const x = p.textContent.match(/^(\d+)格(?:，(.*?))?。(by .*?。)?/s), [hh, mm] = m[3].split('-').pop().split(':');
