@@ -213,13 +213,14 @@ function keyDates(now = Date.now()) {
   const cols = el('div', 'cols'), days = el('div', 'days'), side = el('div', 'side'); side.append(logs); cols.append(days, side); tabs.after(go, cols);
   // 数据太旧时提醒：超过4小时没有更新。夜里（0:00～9:50）本来就不更新，超过13小时才提醒
   const old = el('p', 'old'); old.setAttribute('role', 'status'); const stale = () => {
+    if (new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) !== TODAY) { location.reload(); return; } // 一直开着，过了0点就换成新的一天
     const h = (Date.now() - new Date(`${first.iso}T${first.time}:00+09:00`)) / 36e5, j = new Date(Date.now() + 9 * 36e5), m = j.getUTCHours() * 60 + j.getUTCMinutes();
     if (!(h > 4 && (m >= 590 || h > 13))) { old.remove(); return; }
     const n = Math.floor(h), d = Math.floor(h / 24); old.textContent = d ? T(`已经${d}天没有更新，空位可能变了`, `${d}日以上更新なし。空きが変わっているかも`) : T(`已经${n}小时没有更新，空位可能变了`, `${n}時間更新なし。空きが変わっているかも`); go.after(old);
   };
   stale(); document.addEventListener('visibilitychange', stale); setInterval(stale, 6e4);
   // 点馆名：从下面弹出这个馆的地址、电话、地图和最近的空位
-  let live = [];
+  let live = [], now0 = null;
   const sheet = el('dialog', 'sheet'); document.body.append(sheet); sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
   const card = v => {
     const P = PLACE[v]; if (!P) return; const box = el('div', 'in'), x = el('button', 'x', '×'), h = el('h2', '', v), dl = el('dl'), bt = el('div', 'bt'), map = el('a', '', T('打开地图', '地図を開く')), cp = el('button', '', T('复制地址', '住所をコピー')), tel = el('a', '', P.tel), dd = el('dd'), fr = el('div', 'fr');
@@ -277,6 +278,7 @@ function keyDates(now = Date.now()) {
     const s = el('section', 'd'), l = el('div', 'dt'), r = el('div', 'hs'); l.append(el('small', '', `${+d.iso.slice(5, 7)}月`), el('span', 'num', +d.iso.slice(8)), el('small', d.w === '土' ? 'sat' : 'sun', d.w)); if (day(d.iso)) l.append(el('strong', '', day(d.iso)));
     const M = mine.filter(b => b.d === d.iso), at = {}; for (const v in d.at) for (const h in d.at[v]) if (!M.some(b => b.v === v && h >= b.s && h < b.e)) (at[v] ??= {})[h] = d.at[v][h];
     lay(at, M).forEach(([h, ks]) => { const p = el('p'), g = el('span', 'g3'); p.append(el('b', '', `${h}:00`), g); ks.forEach((k, c) => { if (!k) return; const o = el('i', (k.run || k.me ? (k.me ? 'me' : 'y') + (k.a ? ' a' : '') + (k.z ? ' z' : '') : '') + (k.n ? ' g' : '')), x = el('span', '', k.v), bt = el('button', 'hn'); if (k.n) x.append(el('sup', '', '新')); bt.type = 'button'; bt.setAttribute('aria-haspopup', 'dialog'); bt.onclick = () => card(k.v); bt.append(x); o.append(bt); o.style.gridColumn = c % 3 + 1; o.style.gridRow = (c / 3 | 0) + 1; g.append(o); }); r.append(p); });
+    if (!r.children.length) r.append(el('p', 'end', d.iso === TODAY ? T('今天的空位都过了时间', '本日の空き枠は時間を過ぎました') : T('没有空位', '空きなし')));
     s.append(l, r); return s;
   };
   // 筛选：时间、连续2小时以上、场馆。只影响这一页的显示，选择记在自己的手机里
@@ -297,9 +299,9 @@ function keyDates(now = Date.now()) {
     ok.onclick = () => { sheet.close(); save(f); }; no.onclick = () => { sheet.close(); save({ t: 'all', run: false, v: [] }); };
     bt.append(ok, no); box.append(x, h, el('h3', '', T('时间', '時間')), tm, lb, el('h3', '', T('场馆', '館')), hl, bt); upd(); sheet.textContent = ''; sheet.append(box); sheet.showModal(); ok.focus({ preventScroll: true });
   };
-  // 按筛选画出每天的空位
+  // 按筛选画出每天的空位。今天的空位都过了时间，也留到0点再换
   const draw = () => {
-    const L = pick(F), n = week ? L.length : 2, any = on(F); days.textContent = ''; later.textContent = ''; fb.textContent = any ? T('筛选中', '絞込中') : T('筛选', '絞込'); fb.classList.toggle('on', any);
+    const L = pick(F), any = on(F); if (!any && now0 && !L.some(d => d.iso === TODAY)) L.unshift(now0); const n = week ? L.length : 2; days.textContent = ''; later.textContent = ''; fb.textContent = any ? T('筛选中', '絞込中') : T('筛选', '絞込'); fb.classList.toggle('on', any);
     if (any) { const p = el('p', 'now'), c = el('button', '', T('清除', '解除')); c.type = 'button'; c.onclick = () => save({ t: 'all', run: false, v: [] }); const x = el('span', '', words(F) + T('：', '：')); x.append(el('b', '', T(`${count(L)}格`, `${count(L)}枠`))); p.append(x, c); days.append(p); }
     L.slice(0, n).forEach(d => days.append(sec(d))); if (!L.length) days.append(el('p', 'nil', any && live.length ? T('没有符合的空位', '条件に合う空きはありません') : T('现在没有空位', '現在、空きはありません')));
     if (live.length) { const p = el('p', 'hint', T('点馆名，看地址和地图', '館名を押すと住所と地図')); p.append(book(T('去官方系统预约', '公式システムで予約'))); days.append(p); }
@@ -315,6 +317,6 @@ function keyDates(now = Date.now()) {
     const rows = [...new DOMParser().parseFromString(html, 'text/html').querySelector('table').rows], y = +first.iso.slice(0, 4), m0 = +first.iso.slice(5, 7);
     const D = [...rows[0].cells].slice(1).map(c => { const x = c.textContent.match(/(\d+)\/(\d+)(\S)/), m = +x[1]; return { iso: `${y + (m < m0)}-${x[1].padStart(2, 0)}-${x[2].padStart(2, 0)}`, w: x[3], at: {} }; });
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); [...r.cells].slice(1).forEach((c, i) => { if (D[i].iso === TODAY && h <= HOUR) return; c.innerHTML.split(/<br\s*\/?>/i).filter(s => s.trim()).forEach(s => { const x = new DOMParser().parseFromString(s, 'text/html').body.textContent.trim(); (D[i].at[x.replace(/\s*新$/, '')] ??= {})[h] = /新$/.test(x) || /b8ebad/i.test(s); }); }); });
-    live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length); say(live); draw();
+    live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length); now0 = D.find(d => d.iso === TODAY) || null; say(live); draw();
   }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点上面的「查看」', '読み込めませんでした。上の「見る」からご覧ください'))));
 })();

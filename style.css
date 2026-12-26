@@ -132,3 +132,4 @@ li.row .m{min-width:0}}
 @media(max-width:440px){.segs{column-gap:6px}}
 @media(max-width:421px){li.row .segs{grid-column:2/-1;grid-row:2;margin-top:5px}li.row:has(.segs) .who{grid-column:3;grid-row:1}}
 @media(max-width:400px){.sb{grid-template-columns:minmax(0,1fr) auto}.sb .who{flex-wrap:wrap;white-space:normal}.sb .who>*{white-space:nowrap}.sb .nav{gap:5px}.sb .nav a{padding:6px 8px}.when{white-space:normal}.when small{display:inline-block;white-space:nowrap;margin-left:0}}@media print{body{background:#fff!important;padding:0;max-width:none}.nav,.lang{display:none}.wrap{border:0;overflow:visible!important}table{font-size:9px}th,td{padding:2px}}
+.hs p.end{display:block;margin:0;padding:3px 0;color:var(--sub);font-size:14px}
