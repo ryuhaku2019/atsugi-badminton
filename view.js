@@ -88,7 +88,7 @@ function keyDates(now = Date.now()) {
   ft(T('自动更新', '自動更新'), T('每天 ', '毎日 ') + times.join('・') + T(' 左右', ' ごろ'));
   if (!table && !sub) { const k = keyDates().open; ft(T('下次开抢', '次の受付'), A(`${k.date} 9:00`, link(up + 'guide/')), T(`，${k.use}月的场地`, `、${k.use}月分`)); }
   ft(T('注意', 'ご注意'), T('由 AI 自动生成，可能有误，请以', 'AIによる自動作成のため、誤りがある場合があります。正しい情報は'), A(T('官方系统', '公式システム'), 'https://www.shisetsu.net/yoyaku/'), T('为准', 'でご確認ください'));
-  ft(T('关于本站', '当サイト'), T('本站为个人制作，仅供个人学习使用。如用于其他用途，由使用者自行负责。', '個人が学習目的で制作したサイトです。個人の学習以外の目的で利用される場合は、ご自身の責任でお願いします。'));
+  ft(T('关于本站', '当サイト'), T('本站为个人制作，仅限个人学习和内部交流使用。如用于其他用途，由使用者自行负责。', '個人が制作したサイトです。個人の学習および内部での情報共有に限りご利用ください。それ以外の目的で利用される場合は、ご自身の責任でお願いします。'));
   document.body.append(about);
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
