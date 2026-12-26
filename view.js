@@ -60,6 +60,7 @@ function keyDates(now = Date.now()) {
   if (table) {
     const h1 = document.querySelector('h1'), m = h1.textContent.match(/^(.*?)\s+(\d{4}-\d\d-\d\d)\s+(\S+)$/);
     if (m) { setTitle(h1); const w = el('span', 'when', `${m[2]}（${wk(m[2])}）`); const e = new Date(m[2] + 'T00:00'); e.setDate(e.getDate() + 6); w.append(el('small', '', T('查询时间 ', '確認時刻 ') + m[3].replace('-', '–') + (week ? `　${T('期间', '期間')} ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}` : ''))); h1.append(w); tabs.before(who((document.body.textContent.match(/by (Claude|muse)( 定时)?/i) || [''])[0], m[2].replace(/-/g, ''))); document.title = `${m[2]} ${m[3]} ${TITLE}`; }
+    tabs.remove(); // 空位表页面不放切换，用「返回列表」回去
     const nav = $('p').find(p => p.querySelector('a[href="./"]'));
     if (nav) { nav.className = 'nav'; [...nav.childNodes].forEach(n => n.nodeType === 3 && n.remove()); }
     if (JA && nav) { const [d, b] = nav.children; d.href = d.getAttribute('href').replace(/\.pdf$/, '_ja.pdf'); b.textContent = '一覧へ戻る'; b.href = link('./'); }
