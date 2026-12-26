@@ -109,7 +109,7 @@ th small{display:block;font-size:10px;line-height:1.2}td:first-child{font-size:1
 .legend{margin:0;font-size:13px;color:var(--sub)}.lr{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:baseline;padding:4px 0;line-height:1.6}.lr .c{margin:0;color:var(--ink)}
 td.pt{background:#1b253014}.c.p{color:#1b253099}.c.p sup,.lr .c.p sup{color:inherit}.lr .c.p{background:#1b253014;padding:1px 4px;color:#1b2530a6}
 /* 空位表页面的底色：Muse 手动=浅蓝，Claude 手动=浅橙，Claude 定时=深一点的橙 */
-.by-mu{--bg:#e4eeff;--line:#b7caea}.by-cm{--bg:#fbe9e2;--line:#e2c2b3}.by-ca{--bg:#efc2ae;--line:#d69d85}
+
 body[class*=by-]{--sub:#4a545e;--sun:#a82a20;--sat:#1b55ad}
 /* 分析、攻略 */
 body[data-page]{max-width:820px}

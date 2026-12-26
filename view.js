@@ -69,7 +69,7 @@ function keyDates(now = Date.now()) {
   const table = document.querySelector('table');
   // 来源标签：Claude 定时 / Claude 手动 / Muse 手动，后面加「测试」。没有署名的是 muse 早期的记录
   const who = (by, day) => {
-    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); if (table) document.body.classList.add(c ? (auto ? 'by-ca' : 'by-cm') : 'by-mu'); const s = el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu'); s.append(el('span', '', c ? 'Claude' : 'Muse'), ' ', el('span', '', c && auto ? T('定时', '定時') : T('手动', '手動'))); w.append(s);
+    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); const s = el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu'); s.append(el('span', '', c ? 'Claude' : 'Muse'), ' ', el('span', '', c && auto ? T('定时', '定時') : T('手动', '手動'))); w.append(s);
     return w;
   };
   // 去官方系统预约。只能打开首页，馆和日期要自己选
