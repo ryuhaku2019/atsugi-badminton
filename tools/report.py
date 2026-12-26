@@ -34,42 +34,47 @@ pt=f"上一次查询：{P['time']}" if prev is not None else '首次运行，没
 ptj=f"前回の確認：{P['time']}" if prev is not None else '初回のため比較なし。新しい空きは表示していません'
 dr=f"{T0.month}/{T0.day}–{END.month}/{END.day}"
 LANGS=dict(
- zh=dict(title='厚木公民馆 羽毛球空位',small='厚木公民馆',big='羽毛球空位',tfont='title',font='noto-sans-sc',per=f'　1周（{dr}）' if J.get('end') else '',time='时间段',legend='颜色标记说明',items=[
-  '黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。',f'浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）','无底色：上一次就有的单独1小时空位。','已被订走的空位：直接从表里消失，不另作标记。']),
- ja=dict(title='厚木 バドミントン空き情報',small='厚木の公民館',big='バドミントン空き情報',tfont='title_ja',font='noto-sans-jp',per=f'　1週間（{dr}）' if J.get('end') else '',time='時間帯',legend='色の見方',items=[
-  '黄色：同じ館で2時間以上続けて空いている枠。館名の後に「新」があるものは、新しい空きでもあります。',f'黄緑色：新しい空き。前回は空いておらず、今回空いた1時間だけの枠です。（{ptj}）','色なし：前回から空いている1時間だけの枠。','予約が入った枠：表から消えます（印は付きません）。']))
+ zh=dict(title='厚木公民馆 羽毛球空位',small='厚木公民馆',big='羽毛球空位',tfont='title',font='noto-sans-sc',per=f'　1周（{dr}）' if J.get('end') else '',time='时间段',legend='标记说明',nm='馆名',items=[
+  '连续2小时以上：同一个馆时间连着的空位，排在最前面。',f'新空位：上一次没有，这一次变成有空。（{pt}）','没有标记：上一次就有的单独1小时空位。','已被订走的空位：直接从表里消失，不另作标记。']),
+ ja=dict(title='厚木 バドミントン空き情報',small='厚木の公民館',big='バドミントン空き情報',tfont='title_ja',font='noto-sans-jp',per=f'　1週間（{dr}）' if J.get('end') else '',time='時間帯',legend='印の見方',nm='館名',items=[
+  '2時間以上の連続：同じ館で続けて空いている枠。先頭に並べています。',f'新しい空き：前回は空いておらず、今回空いた枠です。（{ptj}）','印なし：前回から空いている1時間だけの枠。','予約が入った枠：表から消えます（印は付きません）。']))
 W,H=1190.551,841.89; out=J.get('out') or f"厚木公民馆预定13馆_{T0:%Y%m%d}-{span[-5:].replace(':','')}.pdf"
 for lang,L in LANGS.items():
   TT=L['title']; NF,TF='N'+lang,'T'+lang; HERE=os.path.dirname(os.path.abspath(__file__))
-  pdfmetrics.registerFont(TTFont(NF,glob.glob(f"f/node_modules/@expo-google-fonts/{L['font']}/**/*500Medium.ttf",recursive=True)[0])); [pdfmetrics.registerFont(TTFont(TF+x,f"{HERE}/{L['tfont']}{x}.ttf")) for x in ('','_s')]
+  [pdfmetrics.registerFont(TTFont(NF+x,glob.glob(f"f/node_modules/@expo-google-fonts/{L['font']}/**/*{w}.ttf",recursive=True)[0])) for x,w in (('','500Medium'),('b','700Bold'))]; [pdfmetrics.registerFont(TTFont(TF+x,f"{HERE}/{L['tfont']}{x}.ttf")) for x in ('','_s')]
   c=canvas.Canvas(out if lang=='zh' else out[:-4]+'_ja.pdf',pagesize=(W,H)); c.setTitle(f'{TT} {T0} {span}')
   # 标题：蓝色竖线，小字＋大字（宋体），后面是查询时间
   c.setFillColorRGB(.09,.29,.486); c.rect(20,H-45,3.2,23,stroke=0,fill=1); c.setFillGray(.25); c.setFont(TF+'_s',13); c.drawString(31,H-41,L['small']); x=31+pdfmetrics.stringWidth(L['small'],TF+'_s',13)+9
   c.setFillGray(0); c.setFont(TF,22); c.drawString(x,H-41,L['big']); x+=pdfmetrics.stringWidth(L['big'],TF,22)+16; c.setFont(NF,14); c.drawString(x,H-41,f'{T0} {span}'+L['per'])
   cw=min(1080.6/max(len(K),1),150 if J.get('end') else 1e9)
-  xs=[20]+[90+cw*i for i in range(len(K)+1)]
-  R=[([L['time']],[[lab(i)] for i in K])]+[([f'{h}:00-{h+1}:00'],[[v+(' 新' if isnew(h,i,v) and (h,i,v) in C else '') for v in G.get((h,i),[])] for i in K]) for h in range(9,22)]
-  y=56; ys=[y]
-  for a,b in R: y+=6+11*max([1,*map(len,b)]); ys.append(y)
-  for h in range(9,22):
-    for n,i in enumerate(K):
-      for j,v in enumerate(G.get((h,i),[])):
-        if (h,i,v) in C or isnew(h,i,v): c.setFillColorRGB(*((1,.85,.3) if (h,i,v) in C else (.72,.92,.68))); c.rect(xs[n+1]+.25,H-ys[h-8]-14.2-11*j,xs[n+2]-xs[n+1]-.5,11,stroke=0,fill=1)
-  c.setFillGray(.827); c.rect(20,H-ys[1],xs[-1]-20,17,stroke=0,fill=1); c.setFillGray(0); c.setStrokeGray(.502); c.setLineWidth(.5)
+  xs=[20]+[90+cw*i for i in range(len(K)+1)]; hrs=range(9,22)
+  # 时间连着的馆排在最前面，其他按固定顺序
+  O={(h,i):sorted(G.get((h,i),[]),key=lambda v:((h,i,v) not in C,V.index(v))) for h in hrs for i in K}
+  y=56; ys=[y,y+18]
+  for h in hrs: ys.append(ys[-1]+7+12*max([1]+[len(O[h,i]) for i in K]))
+  LN=lambda:(c.setStrokeColorRGB(.80,.76,.68),c.setLineWidth(.6)); INK=lambda:c.setFillColorRGB(.08,.11,.15)
+  def mark(x,b,w,v,run,nw,size=9):  # 金色竖线＋淡金色底＝连续；绿线和「新」＝新空位。b 是文字的基线
+    if run: c.setFillColorRGB(.957,.91,.776); c.rect(x-4,b-3.2,w,12,stroke=0,fill=1); c.setFillColorRGB(.79,.63,.23); c.rect(x-4,b-3.2,2,12,stroke=0,fill=1)
+    f=NF+('b' if run else ''); INK(); c.setFont(f,size); c.drawString(x,b,v); e=x+pdfmetrics.stringWidth(v,f,size)
+    if nw:
+      c.setFillColorRGB(.2,.42,.15); c.setFont(NF+'b',6); c.drawString(e+1,b+3,'新'); e+=7
+      if not run: c.setFillColorRGB(.56,.71,.49); c.rect(x,b-2.8,e-x,1.1,stroke=0,fill=1)
+    INK()
+  c.setFillColorRGB(.953,.933,.886); c.rect(20,H-ys[1],xs[-1]-20,18,stroke=0,fill=1); c.rect(20,H-ys[-1],70,ys[-1]-ys[1],stroke=0,fill=1); LN()
   for q in ys: c.line(20,H-q,xs[-1],H-q)
   for x in xs: c.line(x,H-ys[0],x,H-ys[-1])
-  c.setFont(NF,9)
-  for (a,b),q in zip(R,ys):
-    for x,cell in zip(xs,[a]+b):
-      for j,s in enumerate(cell): c.drawString(x+6,H-q-12-11*j,s)
-  c.setFont(NF,11)
-  y-=42
-  c.setFont(NF,13); c.drawString(26,H-y-64,L['legend']); c.setFont(NF,11)
-  for k,(rgb,t) in enumerate(zip([(1,.85,.3),(.72,.92,.68),(1,1,1),None],L['items'])):
-    q=H-y-84-18*k
-    if rgb: c.setFillColorRGB(*rgb); c.rect(26,q-2.5,26,13,stroke=1,fill=1); c.setFillGray(0)
-    else: c.drawCentredString(39,q,'—')
-    c.drawString(60,q,t)
+  INK(); c.setFont(NF+'b',9); c.drawString(26,H-ys[0]-12.5,L['time'])
+  for n,i in enumerate(K): c.setFillColorRGB(*((.106,.33,.68) if lab(i)[-1]=='土' else (.66,.16,.125))); c.drawString(xs[n+1]+6,H-ys[0]-12.5,lab(i))
+  for h,q in zip(hrs,ys[1:]):
+    INK(); c.setFont(NF,9); c.drawString(26,H-q-12.5,f'{h}:00-{h+1}:00')
+    for n,i in enumerate(K):
+      for j,v in enumerate(O[h,i]): mark(xs[n+1]+6,H-q-12.5-12*j,min(cw-3,46),v,(h,i,v) in C,isnew(h,i,v))
+  y=ys[-1]+34; INK(); c.setFont(NF+'b',12); c.drawString(26,H-y,L['legend'])
+  for k,t in enumerate(L['items']):
+    q=H-y-21-18*k
+    if k<2: mark(30,q,34,L['nm'],k==0,k==1)
+    else: INK(); c.setFont(NF,9); c.drawString(34,q,'—')
+    c.setFont(NF,10.5); c.drawString(80,q,t)
   c.save()
 print('PDF:',out,'空位数:',sum(map(len,G.values())),'范围末日:',END,'表头末日:',days[-1])
 if days[-1]<END: print('警告：表头没有覆盖到范围末日')
@@ -102,5 +107,5 @@ if not K: note+='，这一周没有开馆的土日祝'
 b=out[:-4]
 th=''.join(f'<th>{lab(i)}</th>' for i in K); tr=''.join(f'<tr><td>{h}:00-{h+1}:00</td>'+''.join(f'<td>{cell(h,i)}</td>' for i in K)+'</tr>' for h in range(9,22))
 box=lambda c:f'<span style="display:inline-block;width:26px;height:13px;border:1px solid #999;background:{c};vertical-align:-2px"></span> '
-open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="style.css?v=24"><script defer src="view.js?v=24"></script><h1>{LANGS['zh']['title']} {T0} {span}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
+open(b+'.html','w').write(f"""<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="style.css?v=25"><script defer src="view.js?v=25"></script><h1>{LANGS['zh']['title']} {T0} {span}</h1><p><a href="results/{b}.pdf">PDF</a>　<a href="./">返回列表</a></p><div style="overflow:auto"><table><tr><th>时间段</th>{th}</tr>{tr}</table></div><p>{note}。{('by '+J['by']+'。') if J.get('by') else ''}</p><h3>颜色标记说明</h3><p>{box(Y)}黄色：同一个馆连续2小时以上的空位。馆名后有「新」字的，同时也是新空位。<br>{box(GR)}浅绿色：新空位，也就是上一次没有、这一次变成有空的单独1小时。（{pt}）<br>{box('#fff')}无底色：上一次就有的单独1小时空位。<br>已被订走的空位：直接从表里消失，不另作标记。</p>""")
 json.dump(note,open('note.json','w'),ensure_ascii=False); print('NOTE:',note)
