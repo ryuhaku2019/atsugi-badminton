@@ -15,6 +15,9 @@ for l in open('raw.txt').read().splitlines():
     f = l.split()
     if not f: continue
     if f[0] == '时间':  # 接力用: 时间 YYYY-MM-DD 开始HH:MM 结束HH:MM（日本时间）
+        m = re.search(r'(\d{4}-\d\d-\d\d)\D+?(\d\d:\d\d)\D+?(\d\d:\d\d)\s*$', l)  # 写成「开始09:10 结束09:14」也认得
+        if not m: sys.exit(f'时间行认不出: {l}')
+        f = [f[0], *m.groups()]
         real = now; now = dt.datetime.strptime(f[1]+' '+f[3], '%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Asia/Tokyo')); T = now.date(); start = f[2]
         if not dt.timedelta(minutes=-2) <= real-now <= dt.timedelta(minutes=60): err.append(f'数据不是最近1小时内的: {l}')
         if glob.glob(f'厚木公民馆预定13馆_{now:%Y%m%d-%H%M}*.html'): err.append(f'这份数据已经上传过: {l}')
