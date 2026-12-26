@@ -63,7 +63,7 @@ function keyDates(now = Date.now()) {
   return { end: f(D(1, 0)), apply: mon(3), confirm: mon(2), draw: f(D(n, 1)), open: { date: f(D(n, 2)), use: mon(n + 2) } };
 }
 (() => {
-  const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', log = page === 'log', sub = stats || guide || log, week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
+  const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', log = page === 'log', pair = page === 'pair', sub = stats || guide || log || pair, week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   const table = document.querySelector('table');
@@ -93,6 +93,7 @@ function keyDates(now = Date.now()) {
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
   tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('攻略', '攻略'), guide, (week || sub ? '../' : '') + 'guide/');
+  if (pair) { if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中'))); return; }
   if (sub && !log) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
   // 备注翻译：与上次相同 / 比上次新增N格：… / 这一周没有开馆的土日祝
@@ -241,7 +242,7 @@ function keyDates(now = Date.now()) {
     mbox.textContent = ''; if (!mine.length && !edit) { mbox.remove(); return; }
     const h = el('h2', '', T('已预约', '予約済み')); if (mine.some(b => b.q)) h.append(el('small', '', T('括号里是未定的人数', '（）内は未定の人数'))); if (edit) { const a = el('button', 'ad', T('＋ 添加', '＋ 追加')); a.type = 'button'; a.onclick = () => form(); h.append(a); } mbox.append(h);
     mine.forEach(b => { const v = el('button', 'hv', b.v); v.type = 'button'; v.onclick = () => card(b.v); const r = row1(b, v); if (edit) { const x = el('button', 'del', T('编辑', '編集')); x.type = 'button'; x.onclick = () => form(b); r.append(x); } mbox.append(r); });
-    if (!mine.length) mbox.append(el('p', 'no', T('还没有登记', 'まだ登録がありません'))); (old.isConnected ? old : go).after(mbox);
+    if (!mine.length) mbox.append(el('p', 'no', T('还没有登记', 'まだ登録がありません'))); { const p = el('p', 'pr'), a = el('a', '', T('双打分组 →', 'ダブルス組み合わせ →')), b = mine.find(b => b.d === TODAY && b.p >= 4); a.href = link(up + 'pair/' + (b ? '?n=' + b.p : '')); p.append(a); mbox.append(p); } (old.isConnected ? old : go).after(mbox);
   };
   const getMine = () => fetch(up + 'booked/list.json', { cache: 'no-store' }).then(r => r.ok ? r.text() : '[]').then(x => { if (x === raw) return; raw = x; mine = JSON.parse(x).filter(b => PLACE[b.v] && new Date(`${b.d}T${String(b.e).padStart(2, 0)}:00:00+09:00`) > new Date()); showMine(); if (live.length) draw(); }).catch(() => {});
   let tm = 0; const watch = () => { let n = 0; clearInterval(tm); tm = setInterval(() => { getMine(); if (++n > 20) clearInterval(tm); }, 15e3); }; // 存完以后每15秒看一次，共5分钟
