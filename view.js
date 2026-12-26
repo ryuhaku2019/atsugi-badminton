@@ -98,7 +98,7 @@ function keyDates(now = Date.now()) {
   document.body.classList.add('list');
   const day = iso => iso === TODAY ? T('今天', '今日') : iso === TOMORROW ? T('明天', '明日') : iso === YESTERDAY ? T('昨天', '昨日') : '', md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8)}`, YESTERDAY = new Date(+NOW - 864e5).toISOString().slice(0, 10);
   // 相邻的小时合并：緑ヶ丘1/10 9:00-10:00、緑ヶ丘1/10 10:00-11:00 → 緑ヶ丘 1/10 9:00–11:00；单独1小时只写开始时间
-  const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); return o.map(q => q.raw ?? `${q.v} ${now && q.d === md(TODAY) ? day(TODAY) : now && q.d === md(TOMORROW) ? day(TOMORROW) : q.d} ${q.b}${q.e - q.b > 1 ? `–${q.e}` : ''}${T('点', '時')}`).join('、'); };
+  const merge = (t, now) => { const o = []; t.replace(/回来了|没了/g, '').split('、').forEach(x => { const m = x.match(/^(\D+)(\d+\/\d+) (\d+):00-(\d+):00$/), q = o.at(-1); if (m && q && q.v === m[1] && q.d === m[2] && q.e === +m[3]) q.e = +m[4]; else o.push(m ? { v: m[1], d: m[2], b: +m[3], e: +m[4] } : { raw: x }); }); const p = h => String(h).padStart(2, 0) + ':00'; return o.map(q => q.raw ? [q.raw] : [q.v, now && q.d === md(TODAY) ? day(TODAY) : now && q.d === md(TOMORROW) ? day(TOMORROW) : q.d, `${p(q.b)}-${p(q.e)}`]); };
   const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
   let first;
   $('details').forEach(dt => {
@@ -108,8 +108,8 @@ function keyDates(now = Date.now()) {
       const raw = li.textContent.replace(a.textContent, '').trim().replace(/^\(\s*备注[:：]?/, '').replace(/\)$/, ''), by = (raw.match(/by [^，]+/) || [''])[0];
       let body = raw.replace(/，?by .*$/, ''); const q = parseInt(body) || 0; body = body.replace(/^\d+格，?/, '');
       const m = el('span', 'm'); iso = `${k[1]}-${k[2]}-${k[3]}`;
-      body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) { const g = el('span', 'seg'); g.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`)), (() => { const w = el('span'); merge(x[3], iso === TODAY).split('、').forEach(z => w.append(el('span', 'it', z), ' ')); return w; })()); m.classList.add('segs'); m.append(g); } else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
-      const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T(`首次查询，${q}格`, `初回の確認、${q}枠`); cnt++; lastT ||= time;
+      body.split('；').filter(Boolean).forEach(s => { const x = s.match(/^(?:比上次)?(新增|多|减少|少)(\d+)格：?(.*)$/), inc = x && /新增|多/.test(x[1]); if (x) { const g = el('span', 'seg'); g.append(el('span', inc ? 'up' : 'dn', T(`${inc ? '新增' : '减少'}${x[2]}格`, `${x[2]}枠${inc ? '増' : '減'}`))); merge(x[3], iso === TODAY).forEach(z => z.forEach((s, c) => g.append(el('span', c ? 'c' + c : z.length > 1 ? 'c0' : 'c0 raw', s)))); m.classList.add('segs'); m.append(g); } else m.append(JA ? s.split('，').map(wordJa).join('、') : s); });
+      const time = `${k[4]}:${k[5]}`; if (!m.textContent) m.textContent = T('首次查询', '初回の確認') + (q ? T(`，${q}格`, `、${q}枠`) : ''); cnt++; lastT ||= time;
       if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
       a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
     });
