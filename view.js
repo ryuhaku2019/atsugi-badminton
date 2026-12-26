@@ -34,6 +34,7 @@ function keyDates(now = Date.now()) {
     return w;
   };
   if (week) document.body.classList.add('week');
+  if (!table) document.body.classList.add('sm'); // 主页面、1周、分析、攻略：标题小一点
   document.documentElement.lang = T('zh-CN', 'ja'); if (JA) document.body.classList.add('ja');
   const link = u => JA ? u + (u.includes('?') ? '&' : '?') + 'lang=ja' : u;
   // 语言按钮
@@ -110,9 +111,9 @@ function keyDates(now = Date.now()) {
   });
   if (!first) { about.before(logs); return; }
   // 总格数＝按钮，打开最新的空位表
-  const go = el('a', 'go'), meta = el('p', 'meta'); go.href = link(first.href); go.append(el('b', 'num', first.q), el('span', 'u', T('格空位', '枠の空き')), el('span', 'see', T('看空位表', '空き状況を見る')));
-  meta.append(el('span', '', `${day(first.iso) || md(first.iso)} ${first.time} 更新`)); if (TESTING > first.iso.replace(/-/g, '')) meta.append(el('span', 'test', T('测试中', 'テスト中')));
-  const cols = el('div', 'cols'), days = el('div', 'days'), side = el('div', 'side'); side.append(logs); cols.append(days, side); tabs.after(go, meta, cols);
+  const go = el('a', 'go'), u = el('span', 'u', T('格空位', '枠の空き')); go.href = link(first.href); u.append(el('small', '', `${day(first.iso) || md(first.iso)} ${first.time} 更新`)); go.append(el('b', 'num', first.q), u, el('span', 'see', T('看空位表', '表を見る')));
+  if (TESTING > first.iso.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中')));
+  const cols = el('div', 'cols'), days = el('div', 'days'), side = el('div', 'side'); side.append(logs); cols.append(days, side); tabs.after(go, cols);
   // 一天的空位
   const sec = d => {
     const s = el('section', 'd'), l = el('div', 'dt'), r = el('div', 'hs'); l.append(el('small', '', `${+d.iso.slice(5, 7)}月`), el('span', 'num', +d.iso.slice(8)), el('small', d.w === '土' ? 'sat' : 'sun', d.w)); if (day(d.iso)) l.append(el('strong', '', day(d.iso)));
@@ -129,8 +130,8 @@ function keyDates(now = Date.now()) {
     if (live.length <= n) return;
     const h = el('h2', '', T('之后的日子', 'これ以降の日')); h.append(el('small', '', T('点日期看空位，数字是格数', '日付を押すと表示（数字は枠数）')));
     const cal = el('div', 'cal'), pane = el('div', 'pane'); let open;
-    live.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', run ? 'run' : ''); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); b.append(el('b', '', md(d.iso)), el('small', d.w === '土' ? 'sat' : 'sun', d.w), el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0)));
+    live.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', run ? 'run' : ''); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); { const l = el('span'); l.append(el('small', d.w === '土' ? 'sat' : 'sun', d.w), ' ', el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0))); b.append(el('b', '', md(d.iso)), l); }
       b.onclick = () => { if (open) open.setAttribute('aria-expanded', 'false'); pane.textContent = ''; if (open === b) { open = null; return; } open = b; b.setAttribute('aria-expanded', 'true'); pane.append(sec(d)); pane.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; cal.append(b); });
     side.prepend(h, cal, pane);
-  }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点上面的「看空位表」', '読み込めませんでした。上の「空き状況を見る」からご覧ください'))));
+  }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点上面的「看空位表」', '読み込めませんでした。上の「表を見る」からご覧ください'))));
 })();
