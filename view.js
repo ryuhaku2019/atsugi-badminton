@@ -149,7 +149,7 @@ function keyDates(now = Date.now()) {
       if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
       a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
     });
-    const s = dt.querySelector('summary'); s.textContent = ''; s.append(el('b', '', day(iso) || md(iso)), el('span', 'm', T(`${cnt}次　最后 ${lastT}`, `${cnt}回　最終 ${lastT}`)));
+    const s = dt.querySelector('summary'); s.textContent = ''; s.append(el('b', '', day(iso) || md(iso)), el('span', 'm', T(`总计${cnt}次　最后 ${lastT}`, `計${cnt}回　最終 ${lastT}`)));
     // 今天：最新2条直接显示，其余收进「今天」；其他日子整个收起
     dt.open = false; const li = [...dt.querySelectorAll('li')];
     if (iso === TODAY) { const ul = el('ul'); ul.append(...li.slice(0, 2)); logs.append(ul); const n = li.length - 2; if (n < 1) { dt.remove(); return; } s.lastChild.textContent = T(`其余${n}次　最早 ${li.at(-1).querySelector('a').textContent}`, `ほか${n}回　最初 ${li.at(-1).querySelector('a').textContent}`); }
