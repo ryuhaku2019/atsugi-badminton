@@ -235,7 +235,7 @@ function keyDates(now = Date.now()) {
   // 已预约的场地。数据在 booked/ 里，一个文件一条，GitHub 自动整理成 list.json。「添加」「删除」只在打开过 ?edit=1 的手机上显示，存的时候要用自己的 GitHub 账号
   const REPO = 'https://github.com/ryuhaku2019/atsugi-badminton/', mbox = el('section', 'mine'); let mine = [], raw = '', edit = false;
   try { const q = new URLSearchParams(location.search).get('edit'); if (q === '1') localStorage.setItem('edit', '1'); if (q === '0') localStorage.removeItem('edit'); edit = localStorage.getItem('edit') === '1'; } catch {}
-  const when = b => `${day(b.d) ? day(b.d) + ' ' : ''}${md(b.d)}（${wk(b.d)}）`, out = (href, x) => { const a = el('a', '', x); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
+  const when = b => `${md(b.d)}（${wk(b.d)}）`, out = (href, x) => { const a = el('a', '', x); a.href = href; a.target = '_blank'; a.rel = 'noopener'; return a; };
   const row1 = (b, last) => { const r = el('div', 'r'); r.append(el('b', '', when(b)), el('b', '', `${b.s}:00–${b.e}:00`), last || el('b', '', T('已预约', '予約済み'))); if (b.n) r.append(el('small', '', '※' + b.n)); return r; };
   const showMine = () => {
     mbox.textContent = ''; if (!mine.length && !edit) { mbox.remove(); return; }
