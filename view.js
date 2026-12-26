@@ -2,6 +2,19 @@
 // 语言：?lang=ja / ?lang=zh 优先，其次是上次选的，默认中文。页面原文是中文，日文在这里翻译
 const LANG = (() => { const q = new URLSearchParams(location.search).get('lang'); let v = q; try { v ||= localStorage.getItem('lang'); if (q === 'ja' || q === 'zh') localStorage.setItem('lang', q); } catch {} return v === 'ja' ? 'ja' : 'zh'; })();
 const JA = LANG === 'ja', T = (zh, ja) => JA ? ja : zh;
+// 自动换成最新：手机会把旧页面存约10分钟。打开时和切回来时，到网站上看一眼有没有新的，有就自动刷新一次
+(() => {
+  const sig = d => [...d.querySelectorAll('script[src]')].map(s => s.getAttribute('src')).join() + '|' + ((d.querySelector('li a') || {}).getAttribute?.('href') || '') + '|' + (d.getElementById('data')?.textContent.length || ''), mine = sig(document), url = location.href.split('#')[0]; let last = 0;
+  const look = async () => {
+    if (Date.now() - last < 3e4 || !/^http/.test(url)) return; last = Date.now();
+    try {
+      const r = await fetch(url, { cache: 'no-store' }); if (!r.ok) return; const s = sig(new DOMParser().parseFromString(await r.text(), 'text/html'));
+      if (s === mine || s[0] === '|' || sessionStorage.getItem('new') === url + s) return; sessionStorage.setItem('new', url + s); // 同一个新版只刷新一次，不会反复
+      await fetch(url, { cache: 'reload' }); location.reload();
+    } catch {}
+  };
+  look(); document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && look()); addEventListener('pageshow', e => e.persisted && look());
+})();
 const TITLE = T('厚木公民馆 羽毛球空位', '厚木 バドミントン空き情報');
 const setTitle = h => { const s = document.createElement('span'), k = document.createElement('small'); s.className = 'ttl'; k.textContent = T('厚木公民馆', '厚木の公民館'); s.append(k, T('羽毛球空位', 'バドミントン空き情報')); h.textContent = ''; h.append(s); };
 // 现在的日本时间
