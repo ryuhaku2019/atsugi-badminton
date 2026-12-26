@@ -93,7 +93,7 @@ function keyDates(now = Date.now()) {
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
   tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分组', '組分け'), pair, (week || sub ? '../' : '') + 'pair/'); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('攻略', '攻略'), guide, (week || sub ? '../' : '') + 'guide/');
-  if (pair) { if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中'))); }
+  if (pair) { if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('内部测试中', '内部テスト中'))); }
   if (sub && !log) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
   // 备注翻译：与上次相同 / 比上次新增N格：… / 这一周没有开馆的土日祝
@@ -104,7 +104,7 @@ function keyDates(now = Date.now()) {
     // 标题下面一行：日期、查询时间、来源、PDF 和返回
     const bar = el('div', 'sb');
     if (m) {
-      setTitle(h1); h1.after(bar); if (m[2].replace(/-/g, '') < TESTING) h1.querySelector('small').append(el('span', 'test', T('测试中', 'テスト中')));
+      setTitle(h1); h1.after(bar); if (m[2].replace(/-/g, '') < TESTING) h1.querySelector('small').append(el('span', 'test', T('内部测试中', '内部テスト中')));
       const w = el('p', 'when', `${+m[2].slice(5, 7)}/${+m[2].slice(8)}（${wk(m[2])}）`), e = new Date(m[2] + 'T00:00'), s = who((document.body.textContent.match(/by (Claude|muse)( 定时)?/i) || [''])[0], ''); e.setDate(e.getDate() + 6);
       w.append(el('small', '', m[3].replace('-', '–'))); if (week) s.append(el('span', '', `${T('期间', '期間')} ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}`)); bar.append(w, s); document.title = `${m[2]} ${m[3]} ${TITLE}`;
     }
@@ -170,7 +170,7 @@ function keyDates(now = Date.now()) {
   // 更早的更新记录（log/）：从列表页读出前天以前的记录，以天为单位折叠。今天和昨天在主页面
   if (log) {
     tabs.remove(); const wq = new URLSearchParams(location.search).has('week'), base = wq ? '../week/' : '../', main = document.querySelector('main'), bar = el('div', 'sb'), h = el('p', 'when', T('更早的更新记录', '以前の更新履歴')), info = el('span', 'who'), nav = el('p', 'nav'), ex = el('button', '', T('全部展开', 'すべて開く')), bk = el('a', '', T('返回', '戻る'));
-    if (wq) h.append(el('small', '', T('1周', '1週間'))); ex.type = 'button'; bk.href = link(base); nav.append(ex, bk); bar.append(h, info, nav); document.querySelector('h1').after(bar); if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中')));
+    if (wq) h.append(el('small', '', T('1周', '1週間'))); ex.type = 'button'; bk.href = link(base); nav.append(ex, bk); bar.append(h, info, nav); document.querySelector('h1').after(bar); if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('内部测试中', '内部テスト中')));
     fetch(base, { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()).then(x => {
       const D = [...new DOMParser().parseFromString(x, 'text/html').querySelectorAll('details')].map(dt => readDay(dt, base)).filter(d => d.iso && d.iso < YESTERDAY), box = el('section', 'logs all');
       D.forEach(d => { d.dt.open = false; d.s.textContent = ''; d.s.append(el('b', '', `${md(d.iso)}（${wk(d.iso)}）`), sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), `${d.firstT}–${d.lastT}`)); box.append(d.dt); });
@@ -209,7 +209,7 @@ function keyDates(now = Date.now()) {
   };
   say();
   const go = el('a', 'go'), u = el('span', 'u', T('格空位', '枠の空き')); go.href = link(first.href); u.append(el('small', '', first.iso === TODAY ? `${first.time} 更新` : `${day(first.iso) || md(first.iso)} ${first.time}`)); go.append(el('b', 'num', first.q), u, brief, el('span', 'see', T('查看', '見る')));
-  if (TESTING > first.iso.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('测试中', 'テスト中')));
+  if (TESTING > first.iso.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('内部测试中', '内部テスト中')));
   const cols = el('div', 'cols'), days = el('div', 'days'), side = el('div', 'side'); side.append(logs); cols.append(days, side); tabs.after(go, cols);
   // 数据太旧时提醒：超过4小时没有更新。夜里（0:00～9:50）本来就不更新，超过13小时才提醒
   const old = el('p', 'old'); old.setAttribute('role', 'status'); const stale = () => {
