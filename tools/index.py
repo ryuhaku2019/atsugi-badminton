@@ -15,7 +15,7 @@ def render(entries):
         li = ''.join(f'<li><a href="{n}.html">{n}</a>' + (f'<br>({m})' if m else '') + '</li>' for n, m in g)
         out.append(f'<details{" open" if i == 0 else ""}><summary>{D:%Y-%m-%d}（{"月火水木金土日"[D.weekday()]}）　{len(g)}条　最新 {t[:2]}:{t[2:4]}</summary><ul>{li}</ul></details>')
     return ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title>'
-            '<link rel="stylesheet" href="style.css?v=46"><script defer src="view.js?v=46"></script>'
+            '<link rel="stylesheet" href="style.css?v=47"><script defer src="view.js?v=47"></script>'
             '<h1>厚木公民馆 羽毛球空位</h1>' + INFO + '\n'.join(out) + '\n')
 if __name__ == '__main__':
     t = open('index.html').read(); open('index.html', 'w').write(render(parse(t)))

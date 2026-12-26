@@ -133,6 +133,7 @@ function keyDates(now = Date.now()) {
   // 列表页：最近的空位、之后的日子、更新记录
   document.body.classList.add('list');
   const day = iso => iso === TODAY ? T('今天', '今日') : iso === TOMORROW ? T('明天', '明日') : iso === YESTERDAY ? T('昨天', '昨日') : '', YESTERDAY = new Date(+NOW - 864e5).toISOString().slice(0, 10);
+  const p2 = n => String(n).padStart(2, 0);
   const sum = (a, b) => { const m = el('span', 'm sum'); m.append(el('span', '', a), el('span', '', b)); return m; };
   const logs = el('section', 'logs'); logs.append(el('h2', '', T('更新记录', '更新履歴')));
   let first;
@@ -150,10 +151,10 @@ function keyDates(now = Date.now()) {
       if (!first) first = { href: a.getAttribute('href'), q, iso, time, body };
       a.title = a.textContent; a.textContent = time; a.href = link(a.getAttribute('href')); li.textContent = ''; li.className = 'row'; li.append(a, m, who(by, k[1] + k[2] + k[3]));
     });
-    const s = dt.querySelector('summary'); s.textContent = ''; s.append(el('b', '', day(iso) || md(iso)), sum(T(`总计${cnt}次`, `計${cnt}回`), T(`最后 ${lastT}`, `最終 ${lastT}`)));
+    const s = dt.querySelector('summary'); s.textContent = ''; s.append(el('b', '', day(iso) || md(iso)), sum(T(`总计${p2(cnt)}次`, `計${p2(cnt)}回`), T(`最后 ${lastT}`, `最終 ${lastT}`)));
     // 今天：最新2条直接显示，其余收进「今天」；其他日子整个收起
     dt.open = false; const li = [...dt.querySelectorAll('li')];
-    if (iso === TODAY) { const ul = el('ul'); ul.append(...li.slice(0, 2)); logs.append(ul); const n = li.length - 2; if (n < 1) { dt.remove(); return; } s.lastChild.replaceWith(sum(T(`其余${n}次`, `ほか${n}回`), T(`最早 ${li.at(-1).querySelector('a').textContent}`, `最初 ${li.at(-1).querySelector('a').textContent}`))); }
+    if (iso === TODAY) { const ul = el('ul'); ul.append(...li.slice(0, 2)); logs.append(ul); const n = li.length - 2; if (n < 1) { dt.remove(); return; } s.lastChild.replaceWith(sum(T(`其余${p2(n)}次`, `ほか${p2(n)}回`), T(`最早 ${li.at(-1).querySelector('a').textContent}`, `最初 ${li.at(-1).querySelector('a').textContent}`))); }
     logs.append(dt);
   });
   if (!first) { about.before(logs); return; }
