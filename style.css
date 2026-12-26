@@ -1,9 +1,9 @@
 /* 厚木公民馆 羽毛球空位：所有页面共用。文件内容不靠它，去掉也能看 */
 :root{--ink:#1b2530;--sub:#5f6469;--line:#e3ddcf;--bg:#faf8f3;--court:#174a7c;--court2:#123a63;--gold:#c9a13b;--goldbg:#f4e8c6;--green:#8fb57c;--gink:#42702f;--sat:#1f5fbf;--sun:#b8392c;--serif:Title,"Noto Serif SC","Songti SC",STSong,serif;color-scheme:light}
 /* 标题：思源宋体（Noto Serif SC / JP），SIL OFL；只含标题用到的字。大字 700，小字 500 */
-@font-face{font-family:Title;font-weight:700;src:url(title.woff2?v=5) format('woff2');font-display:swap}
+@font-face{font-family:Title;font-weight:700;src:url(title.woff2?v=6) format('woff2');font-display:swap}
 @font-face{font-family:Title;font-weight:500;src:url(title_s.woff2?v=1) format('woff2');font-display:swap}
-@font-face{font-family:TitleJa;font-weight:700;src:url(title_ja.woff2?v=7) format('woff2');font-display:swap}
+@font-face{font-family:TitleJa;font-weight:700;src:url(title_ja.woff2?v=8) format('woff2');font-display:swap}
 @font-face{font-family:TitleJa;font-weight:500;src:url(title_ja_s.woff2?v=1) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1500px;padding:30px 32px 48px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
@@ -69,6 +69,12 @@ li.row a{font-size:14px;font-weight:600;color:var(--ink);text-decoration:none}li
 .sheet .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sheet .bt>*{font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;text-align:center;padding:11px 4px;border-radius:6px;border:1.5px solid var(--court);color:var(--court);background:none;text-decoration:none;cursor:pointer}.sheet .bt .book{grid-column:1/-1}.sheet .bt a:first-child{background:var(--court);color:#fff}.sheet .x:focus-visible,.sheet a:focus-visible,.sheet .bt button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sheet .fr{border-top:1px solid var(--line);margin-top:16px;padding-top:12px;font-size:13px}.sheet .fr b{display:block;margin-bottom:7px;font-weight:600}.sheet .fr span{display:inline-block;margin:0 14px 5px 0;color:var(--sub)}.sheet .fr .y{background:var(--goldbg);box-shadow:inset 3px 0 var(--gold);padding:2px 8px 2px 10px;color:var(--ink);font-weight:600}
 @media(min-width:600px){.sheet{max-width:440px;margin:auto;border-radius:12px}}@media(prefers-reduced-motion:no-preference){.sheet[open]{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}}}
+/* 筛选 */
+.tabs{position:relative}.tabs .flt{all:unset;position:absolute;right:0;top:-1px;font-size:13px;line-height:1.5;font-weight:600;color:var(--court);border:1.5px solid var(--court);border-radius:5px;padding:3px 11px;cursor:pointer}.tabs .flt.on{background:var(--court);color:#fff}.tabs .flt:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.now{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0;padding:6px 10px;font-size:13px;line-height:1.5;background:#e6edf5;border-radius:5px}.now b{font-weight:700}.now button{all:unset;cursor:pointer;color:var(--court);font-weight:600;border-bottom:1.5px solid;white-space:nowrap;padding-top:3px}
+.f h3{font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;margin:16px 0 8px}.ch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ch button{font-family:inherit;font-size:13px;line-height:1.35;color:var(--ink);background:none;border:1px solid #cfc8b8;border-radius:5px;padding:8px 0;cursor:pointer}.ch button small{display:block;font-size:11px;color:var(--sub)}.ch [aria-pressed=true]{background:var(--court);border-color:var(--court);color:#fff;font-weight:600}.ch [aria-pressed=true] small{color:#dbe6f1}
+.tg{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;margin-top:16px;cursor:pointer}.tg input{appearance:none;-webkit-appearance:none;margin:0;width:44px;height:26px;border-radius:13px;background:#c4bcaa;position:relative;cursor:pointer}.tg input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}.tg input:checked{background:var(--court)}.tg input:checked::after{left:21px}
+.f .bt{margin-top:20px}.sheet .bt .ok{background:var(--court);color:#fff}.ch button:focus-visible,.tg input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* 更早的更新记录 */
 .logs.all summary{grid-template-columns:104px 1fr auto}.logs.all [open]>summary{background:#f3eee2}.logs.all{border-bottom:1px solid var(--line)}
 /* 空位表 */

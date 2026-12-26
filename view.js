@@ -237,19 +237,42 @@ function keyDates(now = Date.now()) {
     lay(d.at).forEach(([h, ks]) => { const p = el('p'), g = el('span', 'g3'); p.append(el('b', '', `${h}:00`), g); ks.forEach((k, c) => { if (!k) return; const o = el('i', (k.run ? 'y' + (k.a ? ' a' : '') + (k.z ? ' z' : '') : '') + (k.n ? ' g' : '')), x = el('span', '', k.v), bt = el('button', 'hn'); if (k.n) x.append(el('sup', '', '新')); bt.type = 'button'; bt.setAttribute('aria-haspopup', 'dialog'); bt.onclick = () => card(k.v); bt.append(x); o.append(bt); o.style.gridColumn = c % 3 + 1; o.style.gridRow = (c / 3 | 0) + 1; g.append(o); }); r.append(p); });
     s.append(l, r); return s;
   };
+  // 筛选：时间、连续2小时以上、场馆。只影响这一页的显示，选择记在自己的手机里
+  const SPAN = { all: [9, 22, T('全天', '終日')], day: [9, 18, T('白天', '日中')], pm: [13, 18, T('下午', '午後')], eve: [18, 22, T('晚上', '夜')] }, later = el('div'); side.prepend(later);
+  let F = { t: 'all', run: false, v: [] }; try { const x = JSON.parse(localStorage.getItem('filter')); if (x && SPAN[x.t]) F = { t: x.t, run: !!x.run, v: HALLS.filter(v => (x.v || []).includes(v)) }; } catch {}
+  const on = f => f.t !== 'all' || f.run || f.v.length > 0, count = L => L.reduce((s, d) => s + Object.values(d.at).reduce((k, o) => k + Object.keys(o).length, 0), 0);
+  const pick = f => { const [a, z] = SPAN[f.t]; return live.map(d => { const at = {}; for (const v in d.at) { if (f.v.length && !f.v.includes(v)) continue; const o = {}, i = h => h >= a && h < z && h in d.at[v]; for (let h = a; h < z; h++) if (i(h) && (!f.run || i(h - 1) || i(h + 1))) o[h] = d.at[v][h]; if (Object.keys(o).length) at[v] = o; } return { ...d, at }; }).filter(d => Object.keys(d.at).length); };
+  const words = f => [f.t !== 'all' && `${SPAN[f.t][2]} ${SPAN[f.t][0]}–${SPAN[f.t][1]}${T('点', '時')}`, f.run && T('连续2小时以上', '2時間以上連続'), f.v.length > 0 && (f.v.length < 4 ? f.v.join('、') : T(`${f.v.slice(0, 2).join('、')}等${f.v.length}个馆`, `${f.v.slice(0, 2).join('、')}など${f.v.length}館`))].filter(Boolean).join('・');
+  const save = f => { F = f; try { localStorage.setItem('filter', JSON.stringify(f)); } catch {} draw(); };
+  const fb = el('button', 'flt', on(F) ? T('筛选中', '絞込中') : T('筛选', '絞込')); fb.type = 'button'; fb.setAttribute('aria-haspopup', 'dialog'); fb.classList.toggle('on', on(F)); tabs.append(fb);
+  fb.onclick = () => {
+    const f = { ...F, v: [...F.v] }, box = el('div', 'in f'), x = el('button', 'x', '×'), h = el('h2', '', T('筛选', '絞り込み')), tm = el('div', 'ch'), hl = el('div', 'ch'), lb = el('label', 'tg', T('只看连续2小时以上', '2時間以上の連続だけ')), sw = el('input'), bt = el('div', 'bt'), ok = el('button', 'ok'), no = el('button', '', T('清除', '解除'));
+    x.type = ok.type = no.type = 'button'; x.setAttribute('aria-label', T('关闭', '閉じる')); x.onclick = () => sheet.close(); h.id = 'sh'; sheet.setAttribute('aria-labelledby', 'sh'); sw.type = 'checkbox'; sw.setAttribute('role', 'switch'); sw.checked = f.run; sw.onchange = () => { f.run = sw.checked; upd(); }; lb.append(sw);
+    const B = [], chip = (p, t, small, is, go) => { const b = el('button', '', t); b.type = 'button'; if (small) b.append(el('small', '', small)); b.onclick = () => { go(); upd(); }; B.push([b, is]); p.append(b); };
+    Object.entries(SPAN).forEach(([k, [a, z, n]]) => chip(tm, n, `${a}–${z}${T('点', '時')}`, () => f.t === k, () => { f.t = k; }));
+    chip(hl, T('全部', 'すべて'), '', () => !f.v.length, () => { f.v = []; }); HALLS.forEach(v => chip(hl, v, '', () => f.v.includes(v), () => { f.v = HALLS.filter(w => f.v.includes(w) !== (w === v)); }));
+    const upd = () => { B.forEach(([b, is]) => b.setAttribute('aria-pressed', is())); ok.textContent = T(`看结果（${count(pick(f))}格）`, `結果を見る（${count(pick(f))}枠）`); };
+    ok.onclick = () => { sheet.close(); save(f); }; no.onclick = () => { sheet.close(); save({ t: 'all', run: false, v: [] }); };
+    bt.append(ok, no); box.append(x, h, el('h3', '', T('时间', '時間')), tm, lb, el('h3', '', T('场馆', '館')), hl, bt); upd(); sheet.textContent = ''; sheet.append(box); sheet.showModal(); ok.focus({ preventScroll: true });
+  };
+  // 按筛选画出每天的空位
+  const draw = () => {
+    const L = pick(F), n = week ? L.length : 2, any = on(F); days.textContent = ''; later.textContent = ''; fb.textContent = any ? T('筛选中', '絞込中') : T('筛选', '絞込'); fb.classList.toggle('on', any);
+    if (any) { const p = el('p', 'now'), c = el('button', '', T('清除', '解除')); c.type = 'button'; c.onclick = () => save({ t: 'all', run: false, v: [] }); const x = el('span', '', words(F) + T('：', '：')); x.append(el('b', '', T(`${count(L)}格`, `${count(L)}枠`))); p.append(x, c); days.append(p); }
+    L.slice(0, n).forEach(d => days.append(sec(d))); if (!L.length) days.append(el('p', 'nil', any && live.length ? T('没有符合的空位', '条件に合う空きはありません') : T('现在没有空位', '現在、空きはありません')));
+    if (live.length) { const p = el('p', 'hint', T('点馆名，看地址和地图', '館名を押すと住所と地図')); p.append(book(T('去官方系统预约', '公式システムで予約'))); days.append(p); }
+    if (L.length <= n) return;
+    const h = el('h2', '', T('之后的日子', 'これ以降の日')); h.append(el('small', '', T('点日期看空位，数字是格数', '日付を押すと表示（数字は枠数）')));
+    const cal = el('div', 'cal'), pane = el('div', 'pane'); let open;
+    L.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', run ? 'run' : ''); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); { const l = el('span'); l.append(el('small', d.w === '土' ? 'sat' : 'sun', d.w), ' ', el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0))); b.append(el('b', '', md(d.iso)), l); }
+      b.onclick = () => { if (open) open.setAttribute('aria-expanded', 'false'); pane.textContent = ''; if (open === b) { open = null; return; } open = b; b.setAttribute('aria-expanded', 'true'); pane.append(sec(d)); pane.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; cal.append(b); });
+    later.append(h, cal, pane);
+  };
   // 从最新的空位表里读出每天的空位。今天已经开始的时间不显示
   fetch(first.href).then(r => r.ok ? r.text() : Promise.reject()).then(html => {
     const rows = [...new DOMParser().parseFromString(html, 'text/html').querySelector('table').rows], y = +first.iso.slice(0, 4), m0 = +first.iso.slice(5, 7);
     const D = [...rows[0].cells].slice(1).map(c => { const x = c.textContent.match(/(\d+)\/(\d+)(\S)/), m = +x[1]; return { iso: `${y + (m < m0)}-${x[1].padStart(2, 0)}-${x[2].padStart(2, 0)}`, w: x[3], at: {} }; });
     rows.slice(1).forEach(r => { const h = parseInt(r.cells[0].textContent); [...r.cells].slice(1).forEach((c, i) => { if (D[i].iso === TODAY && h <= HOUR) return; c.innerHTML.split(/<br\s*\/?>/i).filter(s => s.trim()).forEach(s => { const x = new DOMParser().parseFromString(s, 'text/html').body.textContent.trim(); (D[i].at[x.replace(/\s*新$/, '')] ??= {})[h] = /新$/.test(x) || /b8ebad/i.test(s); }); }); });
-    live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length); const n = week ? live.length : 2; say(live);
-    live.slice(0, n).forEach(d => days.append(sec(d))); if (!live.length) days.append(el('p', 'nil', T('现在没有空位', '現在、空きはありません')));
-    else { const p = el('p', 'hint', T('点馆名，看地址和地图', '館名を押すと住所と地図')); p.append(book(T('去官方系统预约', '公式システムで予約'))); days.append(p); }
-    if (live.length <= n) return;
-    const h = el('h2', '', T('之后的日子', 'これ以降の日')); h.append(el('small', '', T('点日期看空位，数字是格数', '日付を押すと表示（数字は枠数）')));
-    const cal = el('div', 'cal'), pane = el('div', 'pane'); let open;
-    live.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', run ? 'run' : ''); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); { const l = el('span'); l.append(el('small', d.w === '土' ? 'sat' : 'sun', d.w), ' ', el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0))); b.append(el('b', '', md(d.iso)), l); }
-      b.onclick = () => { if (open) open.setAttribute('aria-expanded', 'false'); pane.textContent = ''; if (open === b) { open = null; return; } open = b; b.setAttribute('aria-expanded', 'true'); pane.append(sec(d)); pane.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; cal.append(b); });
-    side.prepend(h, cal, pane);
+    live = D.filter(d => d.iso >= TODAY && Object.keys(d.at).length); say(live); draw();
   }).catch(() => days.append(el('p', 'nil', T('空位没有读出来，请点上面的「查看」', '読み込めませんでした。上の「見る」からご覧ください'))));
 })();
