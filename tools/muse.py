@@ -36,7 +36,7 @@ def day(a, b, w, where):
     if w and w not in ('祝' if jpholiday.is_holiday(d) else '')+'月火水木金土日'[d.weekday()]: err.append(f'{where}: {a}/{b} 不是「{w}」，是「{"月火水木金土日"[d.weekday()]}」'); return None
     return d
 DAY = r'(\d{1,2})/(\d{1,2})\s*[(]?([月火水木金土日祝]?)[)]?'
-seen = {'日期': None, '休馆': None}; hall = {}; cur = None; total = None
+src = '手动'; seen = {'日期': None, '休馆': None}; hall = {}; cur = None; total = None
 for i, l in enumerate(L, 1):
     if not l or l.startswith(('#', '```', '查询')): continue
     w = f'第{i}行'
@@ -48,6 +48,7 @@ for i, l in enumerate(L, 1):
         x = [day(*g, w) for g in re.findall(DAY, r)]
         if len(set(x)) != len(x): err.append(f'{w}: 日期有重复')
         seen[k] = [d for d in x if d]
+    elif l.startswith('来源'): src = '定时' if re.search('定[时時]', l) else '手动'  # 写了「定时」才算定时，没有这一行也算手动
     elif g := re.fullmatch(r'合计[:\s]*(\d+)\s*格', l): total = int(g[1])
     elif g := re.fullmatch(r'馆[:\s]*(\S+)\s+(\d+)\s*格', l):
         cur = g[1]
@@ -81,8 +82,8 @@ if total is None: err.append('缺少「合计 N格」行')
 elif total != S: err.append(f'合计写的是 {total}格，列出来的是 {S}格')
 stop()
 D = sorted(need); W = '月火水木金土日'
-json.dump(dict(today=str(T), time=f'{A:%H:%M}-{Z:%H:%M}', stamp=stamp+'00', header=' '.join(f'{d:%m/%d} {W[d.weekday()]}' for d in D),
+json.dump(dict(src=src, today=str(T), time=f'{A:%H:%M}-{Z:%H:%M}', stamp=stamp+'00', header=' '.join(f'{d:%m/%d} {W[d.weekday()]}' for d in D),
     closed_row=' '.join('0900- '+('休館' if d in C else '×') for d in D),
     venues={v: [' '.join(f'{h:02d}00- '+('○' if (d, h) in hall[v][1] else '×') for d in D) for h in range(9, 22) if any(x == h for _, x in hall[v][1])] for v in V}),
     open('data.json', 'w'), ensure_ascii=False)
-print(f'数据检查通过：13馆 {S}格')
+print(f'数据检查通过：13馆 {S}格，{src}')

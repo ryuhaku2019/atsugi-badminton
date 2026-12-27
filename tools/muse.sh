@@ -7,7 +7,8 @@ for i in 1 2 3; do
   F=$(ls data/2*.txt 2>/dev/null | sort | tail -1); [ -n "$F" ] || { echo 没有数据; exit 0; }
   O=$(python3 tools/muse.py "$F" 2>&1); C=$?; echo "$O"
   if [ $C = 0 ]; then
-    if P=$(python3 tools/build.py . Muse "by Muse" 2>&1 && python3 tools/week.py 2>&1); then
+    W=$(python3 -c "import json;print(json.load(open('data.json'))['src'])")
+    if P=$(python3 tools/build.py . "Muse $W" "by Muse $W" 2>&1 && python3 tools/week.py 2>&1); then
       python3 tools/stats.py || echo 分析页没有更新
       python3 tools/booked.py || echo 已预约没有整理  # 活动结束的在这里删掉
       echo "$P"; O="成功：两个版本都已更新
