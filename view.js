@@ -144,7 +144,7 @@ function keyDates(now = Date.now()) {
     table.classList.add('tap'); table.addEventListener('click', e => { const c = e.target.closest('td'); if (!c || !c.cellIndex) return; const s = [...c.querySelectorAll('.c')]; if (!s.length) return; const n = s.map(o => { const b = o.getBoundingClientRect(); return [Math.abs((b.top + b.bottom) / 2 - e.clientY), o]; }).sort((p, q) => p[0] - q[0])[0][1]; live(n.dataset.v || n.firstChild.textContent, days[c.cellIndex]); });
     table.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.c')) live(e.target.dataset.v || e.target.firstChild.textContent, days[e.target.closest('td').cellIndex]); });
     table.querySelectorAll('td .c').forEach(o => { o.tabIndex = 0; o.setAttribute('role', 'button'); });
-    const tip = el('p', 'tip'); tip.append(el('b', '', T('点馆名，看官网的实际情况', '館名を押すと、公式サイトの今の状況を確認できます')), el('span', '', T('馆名和日期会自动复制，到官网的搜索框里粘贴，再点放大镜', '館名と日付は自動でコピーされます。公式サイトの検索欄に貼り付けて、虫めがねを押してください'))); wrap.before(tip);
+    const tip = el('p', 'tip'); tip.append(el('b', '', T('点馆名，看官网的实际情况', '館名を押すと、公式サイトの今の状況を確認できます')), el('span', '', T('馆名、日期和时间会自动复制，到官网的搜索框里粘贴，再点放大镜', '館名・日付・時間は自動でコピーされます。公式サイトの検索欄に貼り付けて、虫めがねを押してください'))); wrap.before(tip);
     const strip = (t, a, k) => { if (!a.length) return; const p = el('div', 'pick'); p.append(el('b', '', t)); a.forEach(s => p.append(el('span', k, s))); wrap.before(p); };
     strip(T('新空位', '新しい空き'), fresh, 'g'); strip(T('连续2小时以上', '2時間以上の連続空き'), long, 'y');
     let p = wrap.nextElementSibling; if (p && p.tagName === 'P') p.classList.add('note');
@@ -237,7 +237,9 @@ function keyDates(now = Date.now()) {
   // 点馆名：从下面弹出这个馆的地址、电话、地图和最近的空位
   let live = [], now0 = null;
   const sheet = el('dialog', 'sheet'); document.body.append(sheet); sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
-  const card = v => {
+  // iso 是点的那一天：复制到官网的文字带上日期和时间。空位和已预约都算，用最早的开始和最晚的结束
+  const card = (v, iso) => {
+    const hs = Object.keys(live.find(d => d.iso === iso)?.at[v] || {}).map(Number), bk = mine.filter(b => b.v === v && b.d === iso), s = Math.min(...hs, ...bk.map(b => b.s)), e = Math.max(...hs.map(h => h + 1), ...bk.map(b => b.e)), on = iso ? ` ${md(iso)}` + (e > s ? ` ${s}:00 ${e}:00` : '') : '';
     const P = PLACE[v]; if (!P) return; const box = el('div', 'in'), x = el('button', 'x', '×'), h = el('h2', '', v), dl = el('dl'), bt = el('div', 'bt'), map = el('a', '', T('打开地图', '地図を開く')), cp = el('button', '', T('复制地址', '住所をコピー')), tel = el('a', '', P.tel), dd = el('dd'), fr = el('div', 'fr');
     x.type = cp.type = 'button'; x.setAttribute('aria-label', T('关闭', '閉じる')); x.onclick = () => sheet.close(); h.append(el('small', '', P.name)); h.id = 'sh'; sheet.setAttribute('aria-labelledby', 'sh');
     tel.href = 'tel:' + P.tel.replace(/-/g, ''); dd.append(tel); dl.append(el('dt', '', T('地址', '住所')), el('dd', '', P.addr), el('dt', '', T('电话', '電話')), dd);
@@ -247,7 +249,7 @@ function keyDates(now = Date.now()) {
     cp.onclick = async () => { try { await navigator.clipboard.writeText(P.addr); cp.textContent = T('已复制', 'コピーしました'); } catch { cp.textContent = T('请长按地址复制', '住所を長押ししてください'); } };
     const R = []; live.forEach(d => { const o = d.at[v] || {}; for (let h = 9; h < 22; h++) if (h in o) { let e = h; while (e in o) e++; R.push([`${day(d.iso) || `${md(d.iso)}${d.w}`} ${h}:00–${e}:00`, e - h > 1]); h = e; } });
     fr.append(el('b', '', T('这个馆最近的空位', 'この館の直近の空き') + (week ? T('（1周内）', '（1週間）') : ''))); R.slice(0, 6).forEach(r => fr.append(el('span', r[1] ? 'y' : '', r[0]))); if (R.length > 6) fr.append(el('span', 'mo', T(`另有${R.length - 6}处`, `ほか${R.length - 6}件`)));
-    const [ga, gw] = goto(`${P.name} 体育室`, T('去官方系统预约', '公式システムで予約'), box); bt.append(map, cp, ga); const my = mine.filter(b => b.v === v), mb = el('div', 'mine'); my.forEach(b => mb.append(row1(b))); box.append(x, h, ...(my.length ? [mb] : []), dl, bt, gw, fr); sheet.textContent = ''; sheet.append(box); sheet.showModal(); map.focus({ preventScroll: true });
+    const [ga, gw] = goto(`${P.name} 体育室${on}`, T('去官方系统预约', '公式システムで予約'), box); bt.append(map, cp, ga); const my = mine.filter(b => b.v === v), mb = el('div', 'mine'); my.forEach(b => mb.append(row1(b))); box.append(x, h, ...(my.length ? [mb] : []), dl, bt, gw, fr); sheet.textContent = ''; sheet.append(box); sheet.showModal(); map.focus({ preventScroll: true });
   };
   // 已预约的场地。数据在 booked/ 里，一个文件一条，GitHub 自动整理成 list.json。「添加」「删除」只在打开过 ?edit=1 的手机上显示，存的时候要用自己的 GitHub 账号
   const REPO = 'https://github.com/ryuhaku2019/atsugi-badminton/', mbox = el('section', 'mine'); let mine = [], raw = '', edit = false;
@@ -257,7 +259,7 @@ function keyDates(now = Date.now()) {
   const showMine = () => {
     mbox.textContent = ''; if (!mine.length && !edit) { mbox.remove(); return; }
     const h = el('h2', '', T('已预约', '予約済み')); if (mine.some(b => b.q)) h.append(el('small', '', T('括号里是未定的人数', '（）内は未定の人数'))); if (edit) { const a = el('button', 'ad', T('＋ 添加', '＋ 追加')); a.type = 'button'; a.onclick = () => form(); h.append(a); } mbox.append(h);
-    mine.forEach(b => { const v = el('button', 'hv', b.v); v.type = 'button'; v.onclick = () => card(b.v); const r = row1(b, v); if (edit) { const x = el('button', 'del', T('编辑', '編集')); x.type = 'button'; x.onclick = () => form(b); r.append(x); } mbox.append(r); });
+    mine.forEach(b => { const v = el('button', 'hv', b.v); v.type = 'button'; v.onclick = () => card(b.v, b.d); const r = row1(b, v); if (edit) { const x = el('button', 'del', T('编辑', '編集')); x.type = 'button'; x.onclick = () => form(b); r.append(x); } mbox.append(r); });
     if (!mine.length) mbox.append(el('p', 'no', T('还没有登记', 'まだ登録がありません'))); (old.isConnected ? old : go).after(mbox);
   };
   const getMine = () => fetch(up + 'booked/list.json', { cache: 'no-store' }).then(r => r.ok ? r.text() : '[]').then(x => { if (x === raw) return; raw = x; mine = JSON.parse(x).filter(b => PLACE[b.v] && new Date(`${b.d}T${String(b.e).padStart(2, 0)}:00:00+09:00`) > new Date()); showMine(); if (live.length) draw(); }).catch(() => {});
@@ -292,7 +294,7 @@ function keyDates(now = Date.now()) {
   const sec = d => {
     const s = el('section', 'd'), l = el('div', 'dt'), r = el('div', 'hs'); l.append(el('small', '', `${+d.iso.slice(5, 7)}月`), el('span', 'num', +d.iso.slice(8)), el('small', d.w === '土' ? 'sat' : 'sun', d.w)); if (day(d.iso)) l.append(el('strong', '', day(d.iso)));
     const M = mine.filter(b => b.d === d.iso), at = {}; for (const v in d.at) for (const h in d.at[v]) if (!M.some(b => b.v === v && h >= b.s && h < b.e)) (at[v] ??= {})[h] = d.at[v][h];
-    lay(at, M).forEach(([h, ks]) => { const p = el('p'), g = el('span', 'g3'); p.append(el('b', '', `${h}:00`), g); ks.forEach((k, c) => { if (!k) return; const o = el('i', (k.run || k.me ? (k.me ? 'me' : 'y') + (k.a ? ' a' : '') + (k.z ? ' z' : '') : '') + (k.n ? ' g' : '')), x = el('span', '', k.v), bt = el('button', 'hn'); if (k.n) x.append(el('sup', '', '新')); bt.type = 'button'; bt.setAttribute('aria-haspopup', 'dialog'); bt.onclick = () => card(k.v); bt.append(x); o.append(bt); o.style.gridColumn = c % 3 + 1; o.style.gridRow = (c / 3 | 0) + 1; g.append(o); }); r.append(p); });
+    lay(at, M).forEach(([h, ks]) => { const p = el('p'), g = el('span', 'g3'); p.append(el('b', '', `${h}:00`), g); ks.forEach((k, c) => { if (!k) return; const o = el('i', (k.run || k.me ? (k.me ? 'me' : 'y') + (k.a ? ' a' : '') + (k.z ? ' z' : '') : '') + (k.n ? ' g' : '')), x = el('span', '', k.v), bt = el('button', 'hn'); if (k.n) x.append(el('sup', '', '新')); bt.type = 'button'; bt.setAttribute('aria-haspopup', 'dialog'); bt.onclick = () => card(k.v, d.iso); bt.append(x); o.append(bt); o.style.gridColumn = c % 3 + 1; o.style.gridRow = (c / 3 | 0) + 1; g.append(o); }); r.append(p); });
     if (!r.children.length) r.append(el('p', 'end', d.iso === TODAY ? T('今天的空位都过了时间', '本日の空き枠は時間を過ぎました') : T('没有空位', '空きなし')));
     s.append(l, r); return s;
   };
