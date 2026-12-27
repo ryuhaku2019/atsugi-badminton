@@ -133,6 +133,6 @@ li.row .m{min-width:0}}
 .tap td .c{cursor:pointer}.tap td .c:focus-visible{outline:2px solid var(--gold)}body p.tip+.wrap{margin-top:0}body p.tip{margin:0 0 7px;padding:0;border:0;min-height:0;font-size:12px;color:var(--sub)}
 .rec{margin:12px 0 14px;font-size:14px}.how{margin-top:14px;font-size:13px;line-height:1.7;color:var(--sub)}.how b{display:block;font-weight:600;color:var(--ink)}.how code{display:block;margin:4px 0 8px;padding:7px 10px;font:600 14px/1.5 system-ui,sans-serif;color:var(--ink);background:#e7dcc5;border-radius:5px;user-select:all;-webkit-user-select:all}.how ol{margin:0;padding-left:1.5em}
 .tip b{display:block;font-weight:600;color:var(--ink)}
-/* 日文「利用者規約」较长，窄屏收紧，不压到「絞込」 */
+/* 日文「利用ルール」较长，窄屏收紧，不压到「絞込」 */
 @media(max-width:374px){.sm.ja .tabs{gap:9px}.sm.ja .tabs>*{font-size:13px}}
 @media(max-width:340px){.sm.ja .tabs{gap:7px}.sm.ja .tabs>*{font-size:12.5px}}

@@ -95,7 +95,7 @@ function keyDates(now = Date.now()) {
   document.body.append(about);
   // 2个月 / 1周 切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
-  tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分组', '組分け'), pair, (week || sub ? '../' : '') + 'pair/'); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('利用规则', '利用者規約'), guide, (week || sub ? '../' : '') + 'guide/');
+  tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分组', '組分け'), pair, (week || sub ? '../' : '') + 'pair/'); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('利用规则', '利用ルール'), guide, (week || sub ? '../' : '') + 'guide/');
   if (pair) { if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('内部测试中', '内部テスト中'))); }
   if (sub && !log) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
