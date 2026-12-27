@@ -74,9 +74,9 @@ function keyDates(now = Date.now()) {
   };
   // 去官方系统预约。只能打开首页，馆和日期要自己选
   const book = x => { const a = el('a', 'book', x); a.href = 'https://www.shisetsu.net/yoyaku/'; a.target = '_blank'; a.rel = 'noopener'; return a; };
-  // 各馆的外观简图，在 pic/ 里，照官网照片和街景画的（比例是大概的）
+  // 各馆的外观简图，在 pic/ 里，换了图要把下面的 ?v= 加1，照官网照片和街景画的（比例是大概的）
   const PIC = '厚木北 厚木南 依知北 依知南 睦合北 睦合西 小鮎 荻野 上荻野 南毛利 相川 緑ヶ丘 森の里'.split(' ');
-  const pic = v => { if (!PIC.includes(v)) return ''; const i = el('img', 'pic'); i.src = `${week || sub ? '../' : ''}pic/${encodeURIComponent(v)}.svg`; i.alt = T(`${v}公民馆外观简图`, `${v}公民館の外観イラスト`); i.width = 320; i.height = 150; return i; };
+  const pic = v => { if (!PIC.includes(v)) return ''; const i = el('img', 'pic'); i.src = `${week || sub ? '../' : ''}pic/${encodeURIComponent(v)}.svg?v=2`; i.alt = T(`${v}公民馆外观简图`, `${v}公民館の外観イラスト`); i.width = 320; i.height = 150; return i; };
   // 官方系统没有每个馆自己的网址，但搜索框里贴「馆名 体育室 日期 开始 结束」就直接出那天那段时间的情况（几段空位时，用最早的开始和最晚的结束；2026-12-28 试过能用）。所以：点了先复制这几个字，再打开官网
   const copy = (x, box) => { const i = el('textarea'); i.value = x; i.readOnly = true; i.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; box.append(i); i.select(); i.setSelectionRange(0, 99); try { document.execCommand('copy'); } catch {} i.remove(); try { navigator.clipboard?.writeText(x).catch(() => {}); } catch {} };
   const goto = (x, label, box) => { x = x.replace('荻野公民館上荻野分館', '上荻野分館').replace('南毛利公民館 体育室', '南毛利公民館 多目的ホール'); /* 官网上的名字（2026-12-27 查过13馆，只有南毛利不叫体育室） */  const a = book(label), w = el('div', 'how'), o = el('ol'); a.addEventListener('click', () => { copy(x, box); a.textContent = T('已复制，到官网粘贴', 'コピー済み：公式サイトで貼り付け'); }); w.append(el('b', '', T('会自动复制这几个字：', '自動でコピーされる文字：')), el('code', '', x), o); [T('点按钮，打开官网', 'ボタンを押して公式サイトを開く'), T('在搜索框里长按，选「粘贴」', '検索欄を長押しして「ペースト」'), T('点右边的放大镜，就是现在的实际情况', '右の虫めがねを押すと、今の状況が出ます')].forEach(s => o.append(el('li', '', s))); return [a, w]; };
