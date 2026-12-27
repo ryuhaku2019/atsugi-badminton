@@ -74,7 +74,7 @@ function keyDates(now = Date.now()) {
   };
   // 去官方系统预约。只能打开首页，馆和日期要自己选
   const book = x => { const a = el('a', 'book', x); a.href = 'https://www.shisetsu.net/yoyaku/'; a.target = '_blank'; a.rel = 'noopener'; return a; };
-  // 官方系统没有每个馆自己的网址，但搜索框里贴「馆名 体育室 日期」就直接出那天的情况。所以：点了先复制这几个字，再打开官网
+  // 官方系统没有每个馆自己的网址，但搜索框里贴「馆名 体育室 日期 开始 结束」就直接出那天那段时间的情况（几段空位时，用最早的开始和最晚的结束；2026-12-28 试过能用）。所以：点了先复制这几个字，再打开官网
   const copy = (x, box) => { const i = el('textarea'); i.value = x; i.readOnly = true; i.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; box.append(i); i.select(); i.setSelectionRange(0, 99); try { document.execCommand('copy'); } catch {} i.remove(); try { navigator.clipboard?.writeText(x).catch(() => {}); } catch {} };
   const goto = (x, label, box) => { x = x.replace('荻野公民館上荻野分館', '上荻野分館').replace('南毛利公民館 体育室', '南毛利公民館 多目的ホール'); /* 官网上的名字（2026-12-27 查过13馆，只有南毛利不叫体育室） */  const a = book(label), w = el('div', 'how'), o = el('ol'); a.addEventListener('click', () => { copy(x, box); a.textContent = T('已复制，到官网粘贴', 'コピー済み：公式サイトで貼り付け'); }); w.append(el('b', '', T('会自动复制这几个字：', '自動でコピーされる文字：')), el('code', '', x), o); [T('点按钮，打开官网', 'ボタンを押して公式サイトを開く'), T('在搜索框里长按，选「粘贴」', '検索欄を長押しして「ペースト」'), T('点右边的放大镜，就是现在的实际情况', '右の虫めがねを押すと、今の状況が出ます')].forEach(s => o.append(el('li', '', s))); return [a, w]; };
   if (week) document.body.classList.add('week');
@@ -138,7 +138,7 @@ function keyDates(now = Date.now()) {
     const live = (v, d) => {
       const P = PLACE[v]; if (!P) return; const D = d.slice(0, -1), box = el('div', 'in'), x = el('button', 'x', '×'), h = el('h2', '', v), hs = Object.keys(at[d]?.[v] || {}).map(Number), R = []; for (let k = 9; k < 22; k++) if (hs.includes(k)) { let e = k; while (hs.includes(e)) e++; R.push(`${k}:00–${e}:00`); k = e; }
       x.type = 'button'; x.setAttribute('aria-label', T('关闭', '閉じる')); x.onclick = () => dlg.close(); h.append(el('small', '', `${D}（${d.slice(-1)}）`)); h.id = 'lv'; dlg.setAttribute('aria-labelledby', 'lv');
-      const [a, w] = goto(`${P.name} 体育室 ${D}`, T('去官网看实际情况', '公式サイトで今の状況を見る'), box), bt = el('div', 'bt'); bt.append(a);
+      const [a, w] = goto(`${P.name} 体育室 ${D}${hs.length ? ` ${Math.min(...hs)}:00 ${Math.max(...hs) + 1}:00` : ''}`, T('去官网看实际情况', '公式サイトで今の状況を見る'), box), bt = el('div', 'bt'); bt.append(a);
       box.append(x, h, el('p', 'rec', T('这次查到的空位：', 'この回の空き：') + (R.join('、') || T('没有（已过时间）', 'なし（時間経過）'))), bt, w); dlg.textContent = ''; dlg.append(box); dlg.showModal();
     };
     table.classList.add('tap'); table.addEventListener('click', e => { const c = e.target.closest('td'); if (!c || !c.cellIndex) return; const s = [...c.querySelectorAll('.c')]; if (!s.length) return; const n = s.map(o => { const b = o.getBoundingClientRect(); return [Math.abs((b.top + b.bottom) / 2 - e.clientY), o]; }).sort((p, q) => p[0] - q[0])[0][1]; live(n.dataset.v || n.firstChild.textContent, days[c.cellIndex]); });
