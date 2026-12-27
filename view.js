@@ -144,7 +144,7 @@ function keyDates(now = Date.now()) {
     table.classList.add('tap'); table.addEventListener('click', e => { const c = e.target.closest('td'); if (!c || !c.cellIndex) return; const s = [...c.querySelectorAll('.c')]; if (!s.length) return; const n = s.map(o => { const b = o.getBoundingClientRect(); return [Math.abs((b.top + b.bottom) / 2 - e.clientY), o]; }).sort((p, q) => p[0] - q[0])[0][1]; live(n.dataset.v || n.firstChild.textContent, days[c.cellIndex]); });
     table.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.c')) live(e.target.dataset.v || e.target.firstChild.textContent, days[e.target.closest('td').cellIndex]); });
     table.querySelectorAll('td .c').forEach(o => { o.tabIndex = 0; o.setAttribute('role', 'button'); });
-    wrap.before(el('p', 'tip', T('点馆名，去官网看那天的实际情况', '館名を押すと、公式サイトでその日の状況を確認できます')));
+    const tip = el('p', 'tip'); tip.append(el('b', '', T('点馆名，看官网的实际情况', '館名を押すと、公式サイトの今の状況を確認できます')), el('span', '', T('馆名和日期会自动复制，到官网的搜索框里粘贴，再点放大镜', '館名と日付は自動でコピーされます。公式サイトの検索欄に貼り付けて、虫めがねを押してください'))); wrap.before(tip);
     const strip = (t, a, k) => { if (!a.length) return; const p = el('div', 'pick'); p.append(el('b', '', t)); a.forEach(s => p.append(el('span', k, s))); wrap.before(p); };
     strip(T('新空位', '新しい空き'), fresh, 'g'); strip(T('连续2小时以上', '2時間以上の連続空き'), long, 'y');
     let p = wrap.nextElementSibling; if (p && p.tagName === 'P') p.classList.add('note');
