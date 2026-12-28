@@ -6,10 +6,8 @@ long 全部连续 2 小时以上的空位"""
 import re, json, glob, datetime as dt
 W = '一二三四五六日'
 # 馆名都换成中文的字，不然小智念不准。页面上的馆名不变
-ZH = {'小鮎': '小鲇', '緑ヶ丘': '绿之丘', '森の里': '森之里'}
-# 播报时念的：生僻字换成同音字（屏幕上另外显示 show，看不到这些字）
-SAY = {'小鮎': '小年', '荻野': '迪野', '上荻野': '上迪野'}
-# 屏幕的字库里没有「鲇」「荻」，用假名
+ZH = {'小鮎': '小鲶', '緑ヶ丘': '绿之丘', '森の里': '森之里'}
+# 播报时屏幕上的字：字库里没有「鲶」「荻」就用假名
 SHOW = {'小鮎': '小あゆ', '荻野': 'おぎの', '上荻野': '上おぎの'}
 zh = lambda v: ZH.get(v, v)
 def load(n):
@@ -33,7 +31,7 @@ part = lambda h: '上午' if h < 12 else '中午' if h == 12 else '下午' if h 
 clock = lambda h: '两点' if h % 12 == 2 else cn(h if h <= 12 else h-12)+'点'
 def say(d, v, a, b, hol):
     p, q = part(a), part(b)
-    return f"{SAY.get(v, zh(v))}公民馆，{cn(d.month)}月{cn(d.day)}号星期{W[d.weekday()]}{'，节日' if hol else ''}，{p}{clock(a)}到{'' if p == q else q}{clock(b)}"
+    return f"{zh(v)}公民馆，{cn(d.month)}月{cn(d.day)}号星期{W[d.weekday()]}{'，节日' if hol else ''}，{p}{clock(a)}到{'' if p == q else q}{clock(b)}"
 hm = lambda a, b: f'{a}:00-{b}:00'
 F = sorted(glob.glob('厚木公民馆预定13馆_*.html'), key=lambda n: re.search(r'_(\d{8}-\d+)', n)[1])
 S = [load(n) for n in F[-60:]]; at, D, op = S[-1]
