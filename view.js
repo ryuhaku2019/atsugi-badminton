@@ -67,9 +67,9 @@ function keyDates(now = Date.now()) {
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   const table = document.querySelector('table');
-  // 来源标签：Claude 定时 / Claude 手动 / Muse 定时 / Muse 手动（写着「定时」的才是定时，没写的都是手动），后面加「测试」。没有署名的是 muse 早期的记录
+  // 来源标签：Claude 定时 / Claude 手动 / Muse 定时 / Muse 手动（写着「定时」的才是定时，没写的都是手动），后面加「测试」。Muse 的定时在页面上显示成「自动」，数据里还是写「定时」。没有署名的是 muse 早期的记录
   const who = (by, day) => {
-    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); const s = el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu'); s.append(el('span', '', c ? 'Claude' : 'Muse'), ' ', el('span', '', auto ? T('定时', '定時') : T('手动', '手動'))); w.append(s);
+    const c = /Claude/.test(by), auto = /定时/.test(by), w = el('span', 'who'); const s = el('span', c ? (auto ? 'src ca' : 'src cm') : 'src mu'); s.append(el('span', '', c ? 'Claude' : 'Muse'), ' ', el('span', '', auto ? (c ? T('定时', '定時') : T('自动', '自動')) : T('手动', '手動'))); w.append(s);
     return w;
   };
   // 去官方系统预约。只能打开首页，馆和日期要自己选
