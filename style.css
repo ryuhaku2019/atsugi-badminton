@@ -137,4 +137,4 @@ li.row .m{min-width:0}}
 @media(max-width:374px){.sm.ja .tabs{gap:9px}.sm.ja .tabs>*{font-size:13px}}
 @media(max-width:340px){.sm.ja .tabs{gap:7px}.sm.ja .tabs>*{font-size:12.5px}}
 .sheet .pic{display:block;width:100%;max-width:420px;height:auto;margin:12px 0 14px;border-radius:6px}
-.about .at{display:grid;grid-template-columns:62px repeat(5,1fr);max-width:280px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.about .at .src{text-align:left}
+.about .at{display:grid;grid-template-columns:62px repeat(4,1fr);max-width:250px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.about .at .src{text-align:left}.about .at>:nth-child(4n+2){grid-column-start:2}

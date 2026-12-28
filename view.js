@@ -91,7 +91,7 @@ function keyDates(now = Date.now()) {
   // 页尾说明：每一页都一样，在最下面
   const box = document.querySelector('.info'); if (box) box.remove();
   // 自动更新的时间。改了定时任务的时间，这里和 tools/index.py 都要改
-  const AUTO = [['Claude', 'ca', ['09:25', '21:25']], ['Muse', 'mu', ['10:40', '13:40', '16:40', '19:40', '22:40']]];
+  const AUTO = [['Claude', 'ca', ['09:25', '21:25']], ['Muse', 'mu', ['10:40', '11:35', '12:55', '14:10', '15:55', '17:10', '18:55', '20:10']]];
   const A = (t, u) => { const n = el('a', '', t); n.href = u; return n; }, about = el('footer', 'about'), ft = (h, ...v) => { const p = el('p'), s = el('span'); s.append(...v); p.append(el('b', '', h), s); about.append(p); }, up = week || sub ? '../' : '';
   ft(T('自动更新', '自動更新'), ...AUTO.map(([n, c, t]) => { const r = el('span', 'at'); r.append(el('span', 'src ' + c, n), ...t.map(x => el('span', '', x))); return r; }), T('每天，前后差几分钟', '毎日。数分前後します'));
   if (!table && !sub) { const k = keyDates().open; ft(T('下次开放', '次の受付'), A(`${k.date} 9:00`, link(up + 'guide/')), T(`，${k.use}月的场地`, `、${k.use}月分`)); }
