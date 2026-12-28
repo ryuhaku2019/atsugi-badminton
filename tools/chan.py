@@ -7,8 +7,6 @@ import re, json, glob, datetime as dt
 W = '一二三四五六日'
 # 馆名都换成中文的字，不然小智念不准。页面上的馆名不变
 ZH = {'小鮎': '小鲶', '緑ヶ丘': '绿之丘', '森の里': '森之里'}
-# 播报时屏幕上的字：字库里没有「鲶」「荻」就用假名
-SHOW = {'小鮎': '小あゆ', '荻野': 'おぎの', '上荻野': '上おぎの'}
 zh = lambda v: ZH.get(v, v)
 def load(n):
     s = re.search(r'_(\d{8})-(\d{4})', n); at = dt.datetime.strptime(s[1]+s[2], '%Y%m%d%H%M'); op = set()
@@ -42,7 +40,7 @@ for (t0, D0, a), (t1, D1, b) in zip(S, S[1:]):
 R = runs(op); L = [r for r in R if r[3]-r[2] > 1]; new = []
 for d, v, x, y in L:
     if t := [seen[s] for h in range(x, y) if (s := (d, v, h)) in seen]:
-        new.append(dict(seen=f'{max(t):%Y%m%d%H%M}', say=say(d, v, x, y, D[d] == '祝'), show=f'{SHOW.get(v, zh(v))} {d.month}/{d.day} {hm(x, y)}'))
+        new.append(dict(seen=f'{max(t):%Y%m%d%H%M}', say=say(d, v, x, y, D[d] == '祝'), show=f'{zh(v)} {d.month}/{d.day} {hm(x, y)}'))
 days = {}
 for i in range((max(D)-at.date()).days+1):  # 休馆的日子不在表头里。平日的祝日休馆认不出来，不写，chan 会说网站上没有这天
     d = at.date()+dt.timedelta(i)
