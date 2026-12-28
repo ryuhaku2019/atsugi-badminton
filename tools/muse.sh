@@ -10,9 +10,10 @@ for i in 1 2 3; do
     W=$(python3 -c "import json;print(json.load(open('data.json'))['src'])")
     if P=$(python3 tools/build.py . "Muse $W" "by Muse $W" 2>&1 && python3 tools/week.py 2>&1); then
       python3 tools/stats.py || echo 分析页没有更新
+      python3 tools/chan.py || echo chan.json 没有更新
       python3 tools/booked.py || echo 已预约没有整理  # 活动结束的在这里删掉
       echo "$P"; O="成功：两个版本都已更新
-$(echo "$P" | sed -n 's/^NOTE: //p' | head -1)"; git add booked stats week index.html results/*.pdf 厚木公民馆预定13馆_*.html
+$(echo "$P" | sed -n 's/^NOTE: //p' | head -1)"; git add chan.json booked stats week index.html results/*.pdf 厚木公民馆预定13馆_*.html
     else echo "$P"; git reset -q --hard "origin/$B"; git clean -qfd -- . ':!f'; C=1; O="没有更新页面，生成程序出错，请告诉 Claude：
 $(echo "$P" | tail -3)"; fi
   fi
