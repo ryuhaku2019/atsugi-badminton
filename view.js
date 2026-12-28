@@ -332,7 +332,7 @@ function keyDates(now = Date.now()) {
     const cal = el('div', 'cal'), pane = el('div', 'pane'); let open;
     L.slice(n).forEach(d => { const o = Object.values(d.at), run = o.some(x => Object.keys(x).some(k => +k + 1 in x)), b = el('button', (run ? 'run' : '') + (mine.some(b => b.d === d.iso) ? ' my' : '')); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); { const l = el('span'); l.append(el('small', d.w === '土' ? 'sat' : 'sun', d.w), ' ', el('em', '', o.reduce((s, x) => s + Object.keys(x).length, 0))); b.append(el('b', '', md(d.iso)), l); }
       b.onclick = () => { if (open) open.setAttribute('aria-expanded', 'false'); pane.textContent = ''; if (open === b) { open = null; return; } open = b; b.setAttribute('aria-expanded', 'true'); pane.append(sec(d)); pane.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; cal.append(b); });
-    const k = el('p', 'key'); k.append(el('i'), T('黄色：有场馆连续空2小时以上', '黄色：2時間以上続けて空いている館あり')); later.append(h, cal, k, pane);
+    later.append(h, cal); if (cal.querySelector('.run')) { const k = el('p', 'key'); k.append(el('i'), T('黄色：有场馆连续空2小时以上', '黄色：2時間以上続けて空いている館あり')); later.append(k); } later.append(pane);
   };
   // 从最新的空位表里读出每天的空位。今天已经开始的时间不显示
   fetch(first.href).then(r => r.ok ? r.text() : Promise.reject()).then(html => {
