@@ -89,9 +89,11 @@ function keyDates(now = Date.now()) {
   document.querySelector('h1').before(lg);
   if (!table) { setTitle(document.querySelector('h1')); document.title = TITLE; }
   // 页尾说明：每一页都一样，在最下面
-  const box = document.querySelector('.info'), times = box ? [...box.querySelectorAll('span')].map(x => x.textContent) : ['9:25', '12:25', '15:25', '18:25', '21:25']; if (box) box.remove();
+  const box = document.querySelector('.info'); if (box) box.remove();
+  // 自动更新的时间。改了定时任务的时间，这里和 tools/index.py 都要改
+  const AUTO = [['Claude', 'ca', ['09:25', '21:25']], ['Muse', 'mu', ['10:40', '13:40', '16:40', '19:40', '22:40']]];
   const A = (t, u) => { const n = el('a', '', t); n.href = u; return n; }, about = el('footer', 'about'), ft = (h, ...v) => { const p = el('p'), s = el('span'); s.append(...v); p.append(el('b', '', h), s); about.append(p); }, up = week || sub ? '../' : '';
-  ft(T('自动更新', '自動更新'), T('每天 ', '毎日 ') + times.join('・') + T(' 左右', ' ごろ'));
+  ft(T('自动更新', '自動更新'), ...AUTO.map(([n, c, t]) => { const r = el('span', 'at'); r.append(el('span', 'src ' + c, n), ...t.map(x => el('span', '', x))); return r; }), T('每天，前后差几分钟', '毎日。数分前後します'));
   if (!table && !sub) { const k = keyDates().open; ft(T('下次开放', '次の受付'), A(`${k.date} 9:00`, link(up + 'guide/')), T(`，${k.use}月的场地`, `、${k.use}月分`)); }
   ft(T('注意', 'ご注意'), T('由 AI 自动生成，可能有误，请以', 'AIによる自動作成のため、誤りがある場合があります。正しい情報は'), A(T('官方系统', '公式システム'), 'https://www.shisetsu.net/yoyaku/'), T('为准', 'でご確認ください'));
   ft(T('关于本站', '当サイト'), T('本站为个人制作，仅限个人学习和内部交流使用。如用于其他用途，由使用者自行负责。', '個人が制作したサイトです。個人の学習および内部での情報共有に限りご利用ください。それ以外の目的で利用される場合は、ご自身の責任でお願いします。'));
