@@ -5,9 +5,13 @@ days 每一天（土日祝）的空位，没有就写「没有空位」，休馆
 long 全部连续 2 小时以上的空位"""
 import re, json, glob, datetime as dt
 W = '一二三四五六日'
-# 念的时候换成中文里有的字；屏幕上字库里没有的也换掉
-SAY = {'小鮎': '小鲇', '緑ヶ丘': '绿之丘', '森の里': '森之里'}
-SHOW = {'小鮎': '小あゆ', '緑ヶ丘': '绿ヶ丘', '荻野': 'おぎの', '上荻野': '上おぎの'}
+# 馆名都换成中文的字，不然小智念不准。页面上的馆名不变
+ZH = {'小鮎': '小鲇', '緑ヶ丘': '绿之丘', '森の里': '森之里'}
+# 播报时念的：生僻字换成同音字（屏幕上另外显示 show，看不到这些字）
+SAY = {'小鮎': '小年', '荻野': '迪野', '上荻野': '上迪野'}
+# 屏幕的字库里没有「鲇」「荻」，用假名
+SHOW = {'小鮎': '小あゆ', '荻野': 'おぎの', '上荻野': '上おぎの'}
+zh = lambda v: ZH.get(v, v)
 def load(n):
     s = re.search(r'_(\d{8})-(\d{4})', n); at = dt.datetime.strptime(s[1]+s[2], '%Y%m%d%H%M'); op = set()
     t = re.sub(r'\s*\n\s*', '', open(n, encoding='utf-8').read()); D = []
@@ -29,7 +33,7 @@ part = lambda h: '上午' if h < 12 else '中午' if h == 12 else '下午' if h 
 clock = lambda h: '两点' if h % 12 == 2 else cn(h if h <= 12 else h-12)+'点'
 def say(d, v, a, b, hol):
     p, q = part(a), part(b)
-    return f"{SAY.get(v, v)}公民馆，{cn(d.month)}月{cn(d.day)}号星期{W[d.weekday()]}{'，节日' if hol else ''}，{p}{clock(a)}到{'' if p == q else q}{clock(b)}"
+    return f"{SAY.get(v, zh(v))}公民馆，{cn(d.month)}月{cn(d.day)}号星期{W[d.weekday()]}{'，节日' if hol else ''}，{p}{clock(a)}到{'' if p == q else q}{clock(b)}"
 hm = lambda a, b: f'{a}:00-{b}:00'
 F = sorted(glob.glob('厚木公民馆预定13馆_*.html'), key=lambda n: re.search(r'_(\d{8}-\d+)', n)[1])
 S = [load(n) for n in F[-60:]]; at, D, op = S[-1]
@@ -40,7 +44,7 @@ for (t0, D0, a), (t1, D1, b) in zip(S, S[1:]):
 R = runs(op); L = [r for r in R if r[3]-r[2] > 1]; new = []
 for d, v, x, y in L:
     if t := [seen[s] for h in range(x, y) if (s := (d, v, h)) in seen]:
-        new.append(dict(seen=f'{max(t):%Y%m%d%H%M}', say=say(d, v, x, y, D[d] == '祝'), show=f'{SHOW.get(v, v)} {d.month}/{d.day} {hm(x, y)}'))
+        new.append(dict(seen=f'{max(t):%Y%m%d%H%M}', say=say(d, v, x, y, D[d] == '祝'), show=f'{SHOW.get(v, zh(v))} {d.month}/{d.day} {hm(x, y)}'))
 days = {}
 for i in range((max(D)-at.date()).days+1):  # 休馆的日子不在表头里。平日的祝日休馆认不出来，不写，chan 会说网站上没有这天
     d = at.date()+dt.timedelta(i)
@@ -48,8 +52,8 @@ for i in range((max(D)-at.date()).days+1):  # 休馆的日子不在表头里。�
     by = {}
     for e, v, x, y in R:
         if e == d: by.setdefault(v, []).append(hm(x, y))
-    free = '；'.join(v+' '+' '.join(t) for v, t in by.items()) or '没有空位'
+    free = '；'.join(zh(v)+' '+' '.join(t) for v, t in by.items()) or '没有空位'
     days[f'{d:%m-%d}'] = f"（{W[d.weekday()]}{'，节日' if D.get(d) == '祝' else ''}）"+(free if d in D else '休馆')
-J = dict(at=f'{at:%Y-%m-%d %H:%M}', new=sorted(new, key=lambda n: n['seen']), days=days, long=[f'{d:%m-%d}（{W[d.weekday()]}）{v} {hm(x, y)}' for d, v, x, y in L])
+J = dict(at=f'{at:%Y-%m-%d %H:%M}', new=sorted(new, key=lambda n: n['seen']), days=days, long=[f'{d:%m-%d}（{W[d.weekday()]}）{zh(v)} {hm(x, y)}' for d, v, x, y in L])
 open('chan.json', 'w', encoding='utf-8').write(json.dumps(J, ensure_ascii=False, indent=0)+'\n')
 print('chan:', len(new), '个新的，', len(L), '个连续2小时以上')
