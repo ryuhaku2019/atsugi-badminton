@@ -63,7 +63,7 @@ function keyDates(now = Date.now()) {
   return { end: f(D(1, 0)), apply: mon(3), confirm: mon(2), draw: f(D(n, 1)), open: { date: f(D(n, 2)), use: mon(n + 2) } };
 }
 (() => {
-  const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', log = page === 'log', pair = page === 'pair', sub = stats || guide || log || pair, week = /\/week\//.test(location.pathname), file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
+  const page = document.body.dataset.page, stats = page === 'stats', guide = page === 'guide', log = page === 'log', pair = page === 'pair', find = page === 'find', sub = stats || guide || log || pair || find, file = location.pathname.split('/').pop().replace(/^index\.html$/, '');
   const $ = (s, e = document) => [...e.querySelectorAll(s)], el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()];
   const table = document.querySelector('table');
@@ -76,11 +76,10 @@ function keyDates(now = Date.now()) {
   const book = x => { const a = el('a', 'book', x); a.href = 'https://www.shisetsu.net/yoyaku/'; a.target = '_blank'; a.rel = 'noopener'; return a; };
   // 各馆的外观简图，在 pic/ 里，换了图要把下面的 ?v= 加1，照官网照片和街景画的（比例是大概的）
   const PIC = '厚木北 厚木南 依知北 依知南 睦合北 睦合西 小鮎 荻野 上荻野 南毛利 相川 緑ヶ丘 森の里'.split(' ');
-  const pic = v => { if (!PIC.includes(v)) return ''; const i = el('img', 'pic'); i.src = `${week || sub ? '../' : ''}pic/${encodeURIComponent(v)}.svg?v=2`; i.alt = T(`${v}公民馆外观简图`, `${v}公民館の外観イラスト`); i.width = 320; i.height = 150; return i; };
+  const pic = v => { if (!PIC.includes(v)) return ''; const i = el('img', 'pic'); i.src = `${sub ? '../' : ''}pic/${encodeURIComponent(v)}.svg?v=2`; i.alt = T(`${v}公民馆外观简图`, `${v}公民館の外観イラスト`); i.width = 320; i.height = 150; return i; };
   // 官方系统没有每个馆自己的网址，但搜索框里贴「馆名 体育室 日期 开始 结束」就直接出那天那段时间的情况（几段空位时，用最早的开始和最晚的结束；2026-12-28 试过能用）。所以：点了先复制这几个字，再打开官网
   const copy = (x, box) => { const i = el('textarea'); i.value = x; i.readOnly = true; i.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; box.append(i); i.select(); i.setSelectionRange(0, 99); try { document.execCommand('copy'); } catch {} i.remove(); try { navigator.clipboard?.writeText(x).catch(() => {}); } catch {} };
   const goto = (x, label, box) => { x = x.replace('荻野公民館上荻野分館', '上荻野分館').replace('南毛利公民館 体育室', '南毛利公民館 多目的ホール'); /* 官网上的名字（2026-12-27 查过13馆，只有南毛利不叫体育室） */  const a = book(label), w = el('div', 'how'), o = el('ol'); a.addEventListener('click', () => { copy(x, box); a.textContent = T('已复制，到官网粘贴', 'コピー済み：公式サイトで貼り付け'); }); w.append(el('b', '', T('会自动复制这几个字：', '自動でコピーされる文字：')), el('code', '', x), o); [T('点按钮，打开官网', 'ボタンを押して公式サイトを開く'), T('在搜索框里长按，选「粘贴」', '検索欄を長押しして「ペースト」'), T('点右边的放大镜，就是现在的实际情况', '右の虫めがねを押すと、今の状況が出ます')].forEach(s => o.append(el('li', '', s))); return [a, w]; };
-  if (week) document.body.classList.add('week');
   document.body.classList.add('sm');
   document.documentElement.lang = T('zh-CN', 'ja'); if (JA) document.body.classList.add('ja');
   const link = u => JA ? u + (u.includes('?') ? '&' : '?') + 'lang=ja' : u;
@@ -92,15 +91,15 @@ function keyDates(now = Date.now()) {
   const box = document.querySelector('.info'); if (box) box.remove();
   // 自动更新的时间。改了定时任务的时间，这里和 tools/index.py 都要改
   const AUTO = [['Claude', 'ca', ['09:25', '21:25']], ['Muse', 'mu', ['10:40', '11:35', '12:55', '14:10', '15:55', '17:10', '18:55', '20:10']]];
-  const A = (t, u) => { const n = el('a', '', t); n.href = u; return n; }, about = el('footer', 'about'), ft = (h, ...v) => { const p = el('p'), s = el('span'); s.append(...v); p.append(el('b', '', h), s); about.append(p); }, up = week || sub ? '../' : '';
+  const A = (t, u) => { const n = el('a', '', t); n.href = u; return n; }, about = el('footer', 'about'), ft = (h, ...v) => { const p = el('p'), s = el('span'); s.append(...v); p.append(el('b', '', h), s); about.append(p); }, up = sub ? '../' : '';
   ft(T('自动更新', '自動更新'), ...AUTO.map(([n, c, t]) => { const r = el('span', 'at'); r.append(el('span', 'src ' + c, n), ...t.map(x => el('span', '', x))); return r; }), T('每天，前后差几分钟', '毎日。数分前後します'));
   if (!table && !sub) { const k = keyDates().open; ft(T('下次开放', '次の受付'), A(`${k.date} 9:00`, link(up + 'guide/')), T(`，${k.use}月的场地`, `、${k.use}月分`)); }
   ft(T('注意', 'ご注意'), T('由 AI 自动生成，可能有误，请以', 'AIによる自動作成のため、誤りがある場合があります。正しい情報は'), A(T('官方系统', '公式システム'), 'https://www.shisetsu.net/yoyaku/'), T('为准', 'でご確認ください'));
   ft(T('关于本站', '当サイト'), T('本站为个人制作，仅限个人学习和内部交流使用。如用于其他用途，由使用者自行负责。', '個人が制作したサイトです。個人の学習および内部での情報共有に限りご利用ください。それ以外の目的で利用される場合は、ご自身の責任でお願いします。'));
   document.body.append(about);
-  // 2个月 / 1周 切换
+  // 各页切换
   const tabs = el('nav', 'tabs'), tab = (x, on, href) => { const a = el(on ? 'b' : 'a', '', x); if (on) a.setAttribute('aria-current', 'page'); else a.href = link(href); tabs.append(a); };
-  tab(T('2个月', '2か月'), !week && !sub, '../' + file); tab(T('1周', '1週間'), week, (sub ? '../' : '') + 'week/' + file); tab(T('分组', '組分け'), pair, (week || sub ? '../' : '') + 'pair/'); tab(T('分析', '分析'), stats, (week || sub ? '../' : '') + 'stats/'); tab(T('利用规则', '利用ルール'), guide, (week || sub ? '../' : '') + 'guide/');
+  tab(T('2个月', '2か月'), !sub, '../' + file); tab(T('指定时间', '日時指定'), find, (sub ? '../' : '') + 'find/'); tab(T('分组', '組分け'), pair, (sub ? '../' : '') + 'pair/'); tab(T('分析', '分析'), stats, (sub ? '../' : '') + 'stats/'); tab(T('利用规则', '利用ルール'), guide, (sub ? '../' : '') + 'guide/');
   if (pair) { if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('内部测试中', '内部テスト中'))); }
   if (sub && !log) { document.querySelector('h1').after(tabs); return; }
   document.querySelector('h1').after(tabs);
@@ -113,8 +112,8 @@ function keyDates(now = Date.now()) {
     const bar = el('div', 'sb');
     if (m) {
       setTitle(h1); h1.after(bar); if (m[2].replace(/-/g, '') < TESTING) h1.querySelector('small').append(el('span', 'test', T('内部测试中', '内部テスト中')));
-      const w = el('p', 'when', `${+m[2].slice(5, 7)}/${+m[2].slice(8)}（${wk(m[2])}）`), e = new Date(m[2] + 'T00:00'), s = who((document.body.textContent.match(/by (Claude|muse)( 定时)?/i) || [''])[0], ''); e.setDate(e.getDate() + 6);
-      w.append(el('small', '', m[3].replace('-', '–'))); if (week) s.append(el('span', '', `${T('期间', '期間')} ${+m[2].slice(5, 7)}/${+m[2].slice(8)}–${e.getMonth() + 1}/${e.getDate()}`)); bar.append(w, s); document.title = `${m[2]} ${m[3]} ${TITLE}`;
+      const w = el('p', 'when', `${+m[2].slice(5, 7)}/${+m[2].slice(8)}（${wk(m[2])}）`), s = who((document.body.textContent.match(/by (Claude|muse)( 定时)?/i) || [''])[0], '');
+      w.append(el('small', '', m[3].replace('-', '–'))); bar.append(w, s); document.title = `${m[2]} ${m[3]} ${TITLE}`;
     }
     tabs.remove(); // 空位表页面不放切换，用「返回列表」回去
     const nav = $('p').find(p => p.querySelector('a[href="./"]'));
@@ -189,8 +188,8 @@ function keyDates(now = Date.now()) {
   };
   // 更早的更新记录（log/）：从列表页读出前天以前的记录，以天为单位折叠。今天和昨天在主页面
   if (log) {
-    tabs.remove(); const wq = new URLSearchParams(location.search).has('week'), base = wq ? '../week/' : '../', main = document.querySelector('main'), bar = el('div', 'sb'), h = el('p', 'when', T('更早的更新记录', '以前の更新履歴')), info = el('span', 'who'), nav = el('p', 'nav'), ex = el('button', '', T('全部展开', 'すべて開く')), bk = el('a', '', T('返回', '戻る'));
-    if (wq) h.append(el('small', '', T('1周', '1週間'))); ex.type = 'button'; bk.href = link(base); nav.append(ex, bk); bar.append(h, info, nav); document.querySelector('h1').after(bar); if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('内部测试中', '内部テスト中')));
+    tabs.remove(); const base = '../', main = document.querySelector('main'), bar = el('div', 'sb'), h = el('p', 'when', T('更早的更新记录', '以前の更新履歴')), info = el('span', 'who'), nav = el('p', 'nav'), ex = el('button', '', T('全部展开', 'すべて開く')), bk = el('a', '', T('返回', '戻る'));
+    ex.type = 'button'; bk.href = link(base); nav.append(ex, bk); bar.append(h, info, nav); document.querySelector('h1').after(bar); if (TESTING > TODAY.replace(/-/g, '')) document.querySelector('.ttl small').append(el('span', 'test', T('内部测试中', '内部テスト中')));
     fetch(base, { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject()).then(x => {
       const D = [...new DOMParser().parseFromString(x, 'text/html').querySelectorAll('details')].map(dt => readDay(dt, base)).filter(d => d.iso && d.iso < YESTERDAY), box = el('section', 'logs all');
       D.forEach(d => { d.dt.open = false; d.s.textContent = ''; d.s.append(el('b', '', `${md(d.iso)}（${wk(d.iso)}）`), sum(T(`总计${p2(d.cnt)}次`, `計${p2(d.cnt)}回`), `${d.firstT}–${d.lastT}`)); box.append(d.dt); });
@@ -211,7 +210,7 @@ function keyDates(now = Date.now()) {
     d.s.textContent = ''; d.s.append(el('b', day(d.iso) ? '' : 'md', day(d.iso) || md(d.iso)), m); logs.append(d.dt);
   });
   const O = D.filter(d => d.iso < YESTERDAY);
-  if (D.length) { const o = el('a', 'older'); o.href = link(up + 'log/' + (week ? '?week=1' : '')); o.append(el('b', '', T('更早', '以前')), sum(T(`总计${p2(O.length)}天`, `計${p2(O.length)}日`), O.length ? T(`最早 ${md(O.at(-1).iso)}`, `最初 ${md(O.at(-1).iso)}`) : T('还没有记录', 'まだありません'))); logs.append(o); }
+  if (D.length) { const o = el('a', 'older'); o.href = link(up + 'log/'); o.append(el('b', '', T('更早', '以前')), sum(T(`总计${p2(O.length)}天`, `計${p2(O.length)}日`), O.length ? T(`最早 ${md(O.at(-1).iso)}`, `最初 ${md(O.at(-1).iso)}`) : T('还没有记录', 'まだありません'))); logs.append(o); }
   if (!first) { about.before(logs); return; }
   // 总格数＝按钮，打开最新的空位表
   // 按钮中间的简报。第一行：新增连续时段 > 新增几格 > 减少几格 > 与上次相同；第二行：在哪里，或现在有几处连续时段
@@ -253,7 +252,7 @@ function keyDates(now = Date.now()) {
     if (/Android/.test(navigator.userAgent)) map.href = 'geo:0,0?q=' + q; else { map.href = ios ? `https://maps.apple.com/?q=${encodeURIComponent(P.name)}&address=${encodeURIComponent(P.addr)}` : 'https://www.google.com/maps/search/?api=1&query=' + q; if (!ios) { map.target = '_blank'; map.rel = 'noopener'; } }
     cp.onclick = async () => { try { await navigator.clipboard.writeText(P.addr); cp.textContent = T('已复制', 'コピーしました'); } catch { cp.textContent = T('请长按地址复制', '住所を長押ししてください'); } };
     const R = []; live.forEach(d => { const o = d.at[v] || {}; for (let h = 9; h < 22; h++) if (h in o) { let e = h; while (e in o) e++; R.push([`${day(d.iso) || `${md(d.iso)}${d.w}`} ${h}:00–${e}:00`, e - h > 1]); h = e; } });
-    fr.append(el('b', '', T('这个馆最近的空位', 'この館の直近の空き') + (week ? T('（1周内）', '（1週間）') : ''))); R.slice(0, 6).forEach(r => fr.append(el('span', r[1] ? 'y' : '', r[0]))); if (R.length > 6) fr.append(el('span', 'mo', T(`另有${R.length - 6}处`, `ほか${R.length - 6}件`)));
+    fr.append(el('b', '', T('这个馆最近的空位', 'この館の直近の空き'))); R.slice(0, 6).forEach(r => fr.append(el('span', r[1] ? 'y' : '', r[0]))); if (R.length > 6) fr.append(el('span', 'mo', T(`另有${R.length - 6}处`, `ほか${R.length - 6}件`)));
     const [ga, gw] = goto(`${P.name} 体育室${on}`, T('去官方系统预约', '公式システムで予約'), box); bt.append(map, cp, ga); const my = mine.filter(b => b.v === v), mb = el('div', 'mine'); my.forEach(b => mb.append(row1(b))); box.append(x, h, pic(v), ...(my.length ? [mb] : []), dl, bt, gw, fr); sheet.textContent = ''; sheet.append(box); sheet.showModal(); map.focus({ preventScroll: true });
   };
   // 已预约的场地。数据在 booked/ 里，一个文件一条，GitHub 自动整理成 list.json。「添加」「删除」只在打开过 ?edit=1 的手机上显示，存的时候要用自己的 GitHub 账号
@@ -323,7 +322,7 @@ function keyDates(now = Date.now()) {
   };
   // 按筛选画出每天的空位。今天的空位都过了时间，也留到0点再换
   const draw = () => {
-    const L = pick(F), any = on(F); if (!any && now0 && !L.some(d => d.iso === TODAY)) L.unshift(now0); const n = week ? L.length : 2; days.textContent = ''; later.textContent = ''; fb.textContent = any ? T('筛选中', '絞込中') : T('筛选', '絞込'); fb.classList.toggle('on', any);
+    const L = pick(F), any = on(F); if (!any && now0 && !L.some(d => d.iso === TODAY)) L.unshift(now0); const n = 2; days.textContent = ''; later.textContent = ''; fb.textContent = any ? T('筛选中', '絞込中') : T('筛选', '絞込'); fb.classList.toggle('on', any);
     if (any) { const p = el('p', 'now'), c = el('button', '', T('清除', '解除')); c.type = 'button'; c.onclick = () => save({ t: 'all', run: false, v: [] }); const x = el('span', '', words(F) + T('：', '：')); x.append(el('b', '', T(`${count(L)}格`, `${count(L)}枠`))); p.append(x, c); days.append(p); }
     L.slice(0, n).forEach(d => days.append(sec(d))); if (!L.length) days.append(el('p', 'nil', any && live.length ? T('没有符合的空位', '条件に合う空きはありません') : T('现在没有空位', '現在、空きはありません')));
     if (live.length) { const p = el('p', 'hint', T('点馆名，看地址和地图', '館名を押すと住所と地図')); p.append(book(T('去官方系统预约', '公式システムで予約'))); days.append(p); }
