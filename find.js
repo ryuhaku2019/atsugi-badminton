@@ -6,7 +6,7 @@
   const wk = d => '日月火水木金土'[new Date(d + 'T00:00').getDay()], end = new Date(Date.UTC(NOW.getUTCFullYear(), NOW.getUTCMonth() + 3, 0)).toISOString().slice(0, 10);
   const ld = E('p', 'ld'), D = E('input'), S = E('select'), Z = E('select'), W = E('small'), er = E('p', 'er'), go = E('a', 'gof'), cp = E('button', 'cpy', T('只复制', 'コピーだけ')), ch = E('div', 'ch'), btn = [], md2 = E('div', 'md'), one = E('div', 'fm'); let v = [], all = false;
   const opt = (s, h) => { const o = E('option', '', h + ':00'); o.value = h; s.append(o); }; for (let h = 9; h < 22; h++) { opt(S, h); opt(Z, h + 1); }
-  D.type = 'date'; D.min = TODAY; D.max = end; S.value = 19; Z.value = 22; cp.type = 'button'; er.setAttribute('role', 'status'); go.href = 'https://www.shisetsu.net/yoyaku/'; go.target = '_blank'; go.rel = 'noopener';
+  D.type = 'date'; D.min = TODAY; D.max = end; S.value = 9; Z.value = 22; cp.type = 'button'; er.setAttribute('role', 'status'); go.href = 'https://www.shisetsu.net/yoyaku/'; go.target = '_blank'; go.rel = 'noopener';
   const chip = (t, on, fn) => { const b = E('button', '', t); b.type = 'button'; b.onclick = () => { fn(); upd(); }; btn.push([b, on]); ch.append(b); };
   chip(T('全部', 'すべて'), () => v.length === HALLS.length, () => { v = v.length === HALLS.length ? [] : [...HALLS]; }); HALLS.forEach(h => chip(h, () => v.includes(h), () => { v = HALLS.filter(x => v.includes(x) !== (x === h)); }));
   // 土日祝全部：官网不认结束日期。写「1ヵ月 土曜日 日曜日 祝日」会从今天起列出31个土日祝；只写「日」会漏掉周日（2026-12-29 试过）
