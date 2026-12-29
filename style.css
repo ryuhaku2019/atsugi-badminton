@@ -1,9 +1,9 @@
 /* 厚木公民馆 羽毛球空位：所有页面共用。文件内容不靠它，去掉也能看 */
 :root{--ink:#1b2530;--sub:#5f6469;--line:#ddd2bb;--bg:#f4eddf;--court:#174a7c;--court2:#123a63;--gold:#c9a13b;--goldbg:#f2dfa6;--green:#8fb57c;--gink:#42702f;--sat:#1f5fbf;--sun:#b8392c;--serif:Title,"Noto Serif SC","Songti SC",STSong,serif;color-scheme:light}
 /* 标题：思源宋体（Noto Serif SC / JP），SIL OFL；只含标题用到的字。大字 700，小字 500 */
-@font-face{font-family:Title;font-weight:700;src:url(title.woff2?v=9) format('woff2');font-display:swap}
+@font-face{font-family:Title;font-weight:700;src:url(title.woff2?v=10) format('woff2');font-display:swap}
 @font-face{font-family:Title;font-weight:500;src:url(title_s.woff2?v=1) format('woff2');font-display:swap}
-@font-face{font-family:TitleJa;font-weight:700;src:url(title_ja.woff2?v=11) format('woff2');font-display:swap}
+@font-face{font-family:TitleJa;font-weight:700;src:url(title_ja.woff2?v=12) format('woff2');font-display:swap}
 @font-face{font-family:TitleJa;font-weight:500;src:url(title_ja_s.woff2?v=1) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1500px;padding:30px 32px 48px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
@@ -144,3 +144,11 @@ li.row .m{min-width:0}}
 #find{max-width:520px}#find .ld{margin:0;font-size:13px;color:var(--sub)}#find h3{font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;margin:16px 0 8px}#find .wd{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--court);min-height:20px}#find .ch button{padding:10px 0}
 #find .how{margin-top:20px}#find code{font-size:15px;padding:10px 12px;margin-bottom:0}#find code.no{color:var(--sub);font-weight:400;user-select:none;-webkit-user-select:none}#find .er{margin:8px 0 0;font-size:13px;font-weight:600;color:#a3311c}#find .er:empty{display:none}
 .bf{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:12px}.bf>*{font:600 15px/1.4 inherit;font-family:inherit;font-size:15px;font-weight:600;text-align:center;padding:12px 14px;border-radius:6px;border:1.5px solid var(--court);color:var(--court);background:none;text-decoration:none;cursor:pointer}.bf .gof{background:var(--court);color:#fff}.bf .off{opacity:.4}.bf>*:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 分析页。蓝=新增，橙=消失 */
+#stats{--new:#2a6bb0;--out:#c0692a;--l2:#9dbbd6;--l3:#3f73a5;--l4:#174a7c}#stats .top{margin:0;font-size:12px;color:var(--sub)}#stats .top b{display:inline-block;margin-left:8px;font-weight:600;color:#7a5a10;background:var(--goldbg);border-radius:3px;padding:0 6px}
+.sc{padding:20px 0 0}#stats .top+.sc{padding-top:14px}.sc h2{font:700 17px/1.4 var(--serif);margin:0}.sc .sub{margin:1px 0 9px;font-size:12px;line-height:1.55;color:var(--sub)}.sc .nt{margin:7px 0 0}
+.nk{display:grid;grid-template-columns:1fr 1fr;gap:62px;font-size:11px;color:var(--sub);margin-bottom:3px}.nk .g{text-align:right}.nk span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;background:var(--new)}.nk .g::before{background:var(--out)}.nk span{white-space:nowrap}
+.br{display:grid;grid-template-columns:1fr 62px 1fr;align-items:center;height:22px;font-size:13px}.bk{text-align:center;white-space:nowrap}.bl,.bn{display:flex;align-items:center;gap:5px;padding-right:20px}.bl{justify-content:flex-end;padding:0 0 0 20px}.br i{height:12px;background:var(--new);border-radius:0 3px 3px 0;flex-shrink:1}.bl i{background:var(--out);border-radius:3px 0 0 3px}.br .z{color:#a39d8e}.br em{font-style:normal;font-size:12px;font-weight:600}
+.co{display:grid;gap:10px;align-items:end;text-align:center;font-size:12px}.co>div>*{display:block}.co b{font:700 15px/1.3 var(--serif)}.co i{width:min(100%,44px);margin:2px auto 0;background:var(--l2);border-radius:3px 3px 0 0}.co .on{background:var(--l3)}.co .hi{background:var(--l4)}.co span{border-top:1px solid #c9c2b1;padding-top:3px;white-space:nowrap}.co small{font-size:11px;color:var(--sub)}
+#stats .foot{margin:22px 0 0;font-size:12px}
+@media(min-width:900px){#stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 56px;align-items:start}#stats .foot{grid-column:1/-1}#stats .top{grid-column:1/-1}}

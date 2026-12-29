@@ -31,9 +31,15 @@ for d, w in D:
             if e-h > 1: run.append(f'{d.month}/{d.day}{w} {v} {h}:00–{e}:00')
             h = max(e, h)+1
 new, hall, cover, seen = Counter(), Counter(), {i: set() for i in range(5)}, []
+# 消失 = 上一次有、这一次没有，而且还没到开始时间（多半是被订走了）。LEAD = 离使用日还有几天
+LEAD = [3, 7, 14, 30, 99]; lead = lambda s, t: next(i for i, x in enumerate(LEAD) if (s[0]-t.date()).days <= x)
+gone_, leadN = Counter(), Counter()
 for (t0, D0, a), (t1, D1, b) in zip(S, S[1:]):
-    both = {d for d, _ in D0} & {d for d, _ in D1}; up = {s for s in b-a if s[0] in both and start(s) > t1}; k0, k1 = bucket(t0), bucket(t1)
+    both = {d for d, _ in D0} & {d for d, _ in D1}; up = {s for s in b-a if s[0] in both and start(s) > t1}; dn = {s for s in a-b if s[0] in both and start(s) > t1}; k0, k1 = bucket(t0), bucket(t1)
     for s in up: hall[s[2]] += 1; seen.append((s, t1))
+    for q, k in ((up, 0), (dn, 1)):
+        for s in q: leadN[lead(s, t1), k] += 1
+        if k: gone_.update(s[2] for s in q)
     if k1-k0 <= 1: new[k1 % 5] += len(up); cover[k1 % 5].add(k1)  # 中间漏了定时更新的，分不清是几点出现的，不算进时段
 keep = {}
 for T in (3, 12, 24, 72):
@@ -46,9 +52,10 @@ for T in (3, 12, 24, 72):
         elif end: n += 1; ok += 1
     keep[T] = [ok, n]
 J = dict(at=f'{at:%Y-%m-%d %H:%M}', days=len(D), total=len(op), hour=[sum(1 for s in op if s[1] == h) for h in range(9, 22)], hall={v: sum(1 for s in op if s[2] == v) for v in V}, type=typ, long=run,
-         since=f'{S[0][0]:%Y-%m-%d}', runs=len(S), ndays=len({s[0].date() for s in S}), slot={str(h): [new[i], len(cover[i])] for i, h in enumerate(SLOT)}, hallNew={v: hall[v] for v in V}, newTotal=len(seen), keep=keep)
+         since=f'{S[0][0]:%Y-%m-%d}', runs=len(S), ndays=len({s[0].date() for s in S}), slot={str(h): [new[i], len(cover[i])] for i, h in enumerate(SLOT)}, hallNew={v: hall[v] for v in V}, newTotal=len(seen), keep=keep,
+         hallGone={v: gone_[v] for v in V}, lead=[[leadN[i, 0], leadN[i, 1]] for i in range(5)])
 os.makedirs('stats', exist_ok=True)
-open('stats/index.html', 'w').write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="../style.css?v=99"><script defer src="../view.js?v=99"></script><script defer src="../stats.js?v=99"></script>'
+open('stats/index.html', 'w').write('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>厚木公民馆 羽毛球空位</title><link rel="stylesheet" href="../style.css?v=100"><script defer src="../view.js?v=100"></script><script defer src="../stats.js?v=100"></script>'
     '<body data-page="stats"><h1>厚木公民馆 羽毛球空位</h1><main id="stats"></main><script type="application/json" id="data">'+json.dumps(J, ensure_ascii=False)+'</script>\n')
 print('分析页:', J['runs'], '次', J['ndays'], '天，新增', J['newTotal'], '格')
 if __name__ == '__main__' and os.environ.get('SHOW'): print(json.dumps(J, ensure_ascii=False, indent=0))
