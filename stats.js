@@ -8,8 +8,8 @@
   // 消失 ← → 新增
   const key = () => E('div', 'nk', E('span', 'g', T('消失（多半被订走）', '消えた（予約など）')), E('span', 'n', T('新增', '新しい空き')));
   const both = rows => { const m = Math.max(1, ...rows.flatMap(r => [r[1], r[2]])), b = E('div', 'bo'); rows.forEach(([k, n, g]) => { const a = E('i'), c = E('i'); a.style.width = g / m * 100 + '%'; c.style.width = n / m * 100 + '%'; b.append(E('div', 'br', E('span', 'bl', E('em', g ? '' : 'z', g), a), E('span', 'bk', k), E('span', 'bn', c, E('em', n ? '' : 'z', n)))); }); return b; };
-  const L = V.map(v => [v, J.hallNew[v], J.hallGone[v]]).filter(x => x[1] || x[2]).sort((a, b) => b[1] - a[1] || b[2] - a[2]), still = V.filter(v => !J.hallNew[v] && !J.hallGone[v]);
-  card(T('哪个馆最常放出空位', '空きが出やすい館'), L.length ? T(`数字是累计格数。例：${L[0][0]}新增过${L[0][1]}格，消失过${L[0][2]}格`, `数字は累計の枠数。例：${L[0][0]}は${L[0][1]}枠増え、${L[0][2]}枠消えた`) : T('数字是累计格数', '数字は累計の枠数'), key(), both(L), still.length && E('p', 'sub nt', T(`没有变化：${still.join(sep)}`, `変化なし：${still.join(sep)}`)));
+  const L = V.map(v => [v, J.hallNew[v], J.hallGone[v]]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+  card(T('哪个馆最常放出空位', '空きが出やすい館'), L[0][1] ? T(`数字是累计格数。例：${L[0][0]}新增过${L[0][1]}格，消失过${L[0][2]}格`, `数字は累計の枠数。例：${L[0][0]}は${L[0][1]}枠増え、${L[0][2]}枠消えた`) : T('数字是累计格数', '数字は累計の枠数'), key(), both(L));
   const LD = [T('3天内', '3日以内'), T('4–7天', '4–7日'), T('8–14天', '8–14日'), T('15–30天', '15–30日'), T('31天以上', '31日以上')];
   card(T('提前几天会放出来', '何日前に空きが出るか'), T('数字是累计格数。「3天内」是离使用日3天以内', '数字は累計の枠数。「3日以内」は利用日まで3日以内'), key(), both(J.lead.map((x, i) => [LD[i], ...x])));
   // 柱图
