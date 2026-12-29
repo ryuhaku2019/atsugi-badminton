@@ -4,7 +4,7 @@
   const E = (t, c, ...k) => { const n = document.createElement(t); if (c) n.className = c; n.append(...k.filter(x => x != null && x !== false)); return n; };
   const u = T('格', '枠'), sep = '、', V = Object.keys(J.hall), f1 = x => x.toFixed(1);
   const card = (h, sub, ...k) => R.append(E('section', 'sc', E('h2', '', h), E('p', 'sub', sub), ...k));
-  R.append(E('p', 'top', T(`${md(J.since)}起${J.ndays}天、${J.runs}次查询，新增${J.newTotal}格`, `${md(J.since)}から${J.ndays}日・${J.runs}回、新規${J.newTotal}枠`), J.ndays < MIN && E('b', '', T('数据还少，先参考', 'まだ参考値'))), E('p', 'unit', E('b', '', T('1格', '1枠')), T(' ＝ 1个馆空着1小时', ' ＝ 1つの館の1時間分の空き')));
+  R.append(E('p', 'top', T(`${md(J.since)}起${J.ndays}天、${J.runs}次查询，新增${J.newTotal}格`, `${md(J.since)}から${J.ndays}日・${J.runs}回、新規${J.newTotal}枠`), J.ndays < MIN && E('b', '', T('数据还少，先参考', 'まだ参考値'))));
   // 消失 ← → 新增
   const key = () => E('div', 'nk', E('span', 'g', T('消失（多半被订走）', '消えた（予約など）')), E('span', 'n', T('新增', '新しい空き')));
   const both = rows => { const m = Math.max(1, ...rows.flatMap(r => [r[1], r[2]])), b = E('div', 'bo'); rows.forEach(([k, n, g]) => { const a = E('i'), c = E('i'); a.style.width = g / m * 100 + '%'; c.style.width = n / m * 100 + '%'; b.append(E('div', 'br', E('span', 'bl', E('em', g ? '' : 'z', g), a), E('span', 'bk', k), E('span', 'bn', c, E('em', n ? '' : 'z', n)))); }); return b; };
@@ -17,5 +17,5 @@
   const SL = Object.entries(J.slot).map(([h, [n, d]]) => [T(`${h}点`, `${h}時`), d ? n / d : null, T(`${n}格/${d}天`, `${n}枠/${d}日`)]);
   card(T('几点来看，新空位最多', '新しい空きが多い時刻'), T('大数字是平均每天几格。「9点」是前一晚到早上9点', '大きい数字は1日平均。「9時」は前夜から朝9時まで'), cols(SL, f1));
   card(T('新空位多久会被抢走', '新しい空きは何時間残るか'), J.keep[3][1] ? T(`还没被订走的比例。${J.keep[3].join('/')} 是${J.keep[3][1]}格里还剩${J.keep[3][0]}格`, `残っている割合。${J.keep[3].join('/')} は${J.keep[3][1]}枠のうち${J.keep[3][0]}枠が残り`) : T('还没被订走的比例', '残っている割合'), cols([3, 12, 24, 72].map(h => { const [a, b] = J.keep[h]; return [h < 72 ? T(`${h}小时后`, `${h}時間後`) : T('3天后', '3日後'), b ? a / b * 100 : null, `${a}/${b}${u}`]; }), x => Math.round(x) + '%', 1));
-  R.append(E('p', 'foot', T('约1～2小时查一次（夜里除外），中间出现又马上被订走的看不到，实际会更多、更快。每次更新自动重算。', '約1～2時間ごと（夜間を除く）の確認のため、その間に出て埋まった空きは含みません。実際はもっと多く、早い可能性があります。更新のたびに自動で再計算します。')));
+  R.append(E('p', 'foot', T('1格＝1个馆空着1小时。约1～2小时查一次（夜里除外），中间出现又马上被订走的看不到，实际会更多、更快。每次更新自动重算。', '1枠＝1つの館の1時間分。約1～2時間ごと（夜間を除く）の確認のため、その間に出て埋まった空きは含みません。実際はもっと多く、早い可能性があります。更新のたびに自動で再計算します。')));
 })();
