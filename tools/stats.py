@@ -18,7 +18,8 @@ def bucket(t):  # 归到哪一次定时更新：9:35 以前算 9 点，9:35～12
     for i, h in enumerate(SLOT):
         if m <= h*60+35: return t.date().toordinal()*5+i
     return t.date().toordinal()*5+5
-S = sorted((load(n) for n in glob.glob('厚木公民馆预定13馆_*.html')), key=lambda s: s[0])
+SKIP = {'20261229-1614'}  # 漏读的那几次，统计时跳过（原始数据不动）。12/29 16:14 漏了相川 2/20 21:00
+S = sorted((load(n) for n in glob.glob('厚木公民馆预定13馆_*.html') if not any(k in n for k in SKIP)), key=lambda s: s[0])
 at, D, op = S[-1]; start = lambda s: dt.datetime.combine(s[0], dt.time(s[1]))
 typ = {k: [sum(1 for d, h, v in op if dict(D)[d] == k), sum(1 for _, w in D if w == k)] for k in '土日祝'}
 run = []  # 连续2小时以上
