@@ -1,9 +1,9 @@
 /* 厚木公民馆 羽毛球空位：所有页面共用。文件内容不靠它，去掉也能看 */
 :root{--ink:#1b2530;--sub:#5f6469;--line:#ddd2bb;--bg:#f4eddf;--court:#174a7c;--court2:#123a63;--gold:#c9a13b;--goldbg:#f2dfa6;--green:#8fb57c;--gink:#42702f;--sat:#1f5fbf;--sun:#b8392c;--serif:Title,"Noto Serif SC","Songti SC",STSong,serif;color-scheme:light}
 /* 标题：思源宋体（Noto Serif SC / JP），SIL OFL；只含标题用到的字。大字 700，小字 500 */
-@font-face{font-family:Title;font-weight:700;src:url(title.woff2?v=10) format('woff2');font-display:swap}
+@font-face{font-family:Title;font-weight:700;src:url(title.woff2?v=11) format('woff2');font-display:swap}
 @font-face{font-family:Title;font-weight:500;src:url(title_s.woff2?v=1) format('woff2');font-display:swap}
-@font-face{font-family:TitleJa;font-weight:700;src:url(title_ja.woff2?v=12) format('woff2');font-display:swap}
+@font-face{font-family:TitleJa;font-weight:700;src:url(title_ja.woff2?v=13) format('woff2');font-display:swap}
 @font-face{font-family:TitleJa;font-weight:500;src:url(title_ja_s.woff2?v=1) format('woff2');font-display:swap}
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:1500px;padding:30px 32px 48px;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Hiragino Sans","Microsoft YaHei","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
