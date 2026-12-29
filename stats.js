@@ -4,6 +4,7 @@
   const E = (t, c, ...k) => { const n = document.createElement(t); if (c) n.className = c; n.append(...k.filter(x => x != null && x !== false)); return n; };
   const u = T('格', '枠'), sep = '、', V = Object.keys(J.hall), f1 = x => x.toFixed(1);
   const card = (h, sub, ...k) => R.append(E('section', 'sc', E('h2', '', h), E('p', 'sub', sub), ...k));
+  R.append(E('p', 'top', T(`${md(J.at.slice(0, 10))} ${J.at.slice(11)} 更新`, `${md(J.at.slice(0, 10))} ${J.at.slice(11)} 更新`)));
   R.append(E('p', 'top', T(`${md(J.since)}起${J.ndays}天、${J.runs}次查询，新增${J.newTotal}格`, `${md(J.since)}から${J.ndays}日・${J.runs}回、新規${J.newTotal}枠`), J.ndays < MIN && E('b', '', T('数据还少，先参考', 'まだ参考値'))));
   // 消失 ← → 新增
   const key = () => E('div', 'nk', E('span', 'g', T('消失（多半被订走）', '消えた（予約など）')), E('span', 'n', T('新增', '新しい空き')));
